@@ -45,6 +45,8 @@ export type NpcCombatStats = {
     maxHit: Partial<Record<AttackStyle, number>>;
     /** OSRS Wiki monster attributes ("dragon", "demon", "undead", "rat"...): weapon passives act on them. */
     attributes?: string[];
+    /** How much shorter a freeze holds it, percent; 100 cannot be frozen [wiki: Freeze]. */
+    freezeResistance?: number;
     /** OSRS poison severity its attacks can poison with (5 x the starting damage); absent: none. */
     poisonSeverity?: number;
     /** Poison cannot be applied to it (wiki poison resistance 100 or more). */

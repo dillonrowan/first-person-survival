@@ -85762,7 +85762,8 @@
    "defMagic": 10,
    "defLight": 20,
    "defStandard": 20,
-   "defHeavy": 20
+   "defHeavy": 20,
+   "freezeResistance": 50
   },
   "attributes": [
    "rat"
@@ -85809,7 +85810,8 @@
    "defMagic": 10,
    "defLight": 20,
    "defStandard": 20,
-   "defHeavy": 20
+   "defHeavy": 20,
+   "freezeResistance": 50
   },
   "attributes": [
    "rat"
@@ -95760,7 +95762,8 @@
    "defLight": 3,
    "defStandard": 3,
    "defHeavy": 3,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -95797,7 +95800,8 @@
    "defLight": 3,
    "defStandard": 3,
    "defHeavy": 3,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -100704,7 +100708,8 @@
    "defStandard": 80,
    "defHeavy": 80,
    "poisonous": 4,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "8584": {
@@ -105090,7 +105095,8 @@
    "defLight": 180,
    "defStandard": 180,
    "defHeavy": 180,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9247": {
@@ -105130,7 +105136,8 @@
    "defLight": 120,
    "defStandard": 120,
    "defHeavy": 120,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9248": {
@@ -105204,7 +105211,8 @@
    "defLight": 120,
    "defStandard": 120,
    "defHeavy": 120,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9258": {
@@ -105519,7 +105527,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9291": {
@@ -105558,7 +105567,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9293": {
@@ -105635,7 +105645,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9296": {
@@ -105674,7 +105685,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9416": {
@@ -105718,7 +105730,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9417": {
@@ -105762,7 +105775,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9418": {
@@ -105806,7 +105820,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9419": {
@@ -105850,7 +105865,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9420": {
@@ -105894,7 +105910,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9421": {
@@ -105938,7 +105955,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9422": {
@@ -105982,7 +106000,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9424": {
@@ -106026,7 +106045,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9425": {
@@ -106069,7 +106089,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9426": {
@@ -106112,7 +106133,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9427": {
@@ -106155,7 +106177,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9428": {
@@ -106198,7 +106221,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9429": {
@@ -106241,7 +106265,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9430": {
@@ -106284,7 +106309,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9431": {
@@ -106327,7 +106353,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9432": {
@@ -106370,7 +106397,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9433": {
@@ -106413,7 +106441,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9435": {
@@ -106839,7 +106868,8 @@
    "defLight": 120,
    "defStandard": 120,
    "defHeavy": 120,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9453": {
@@ -106879,7 +106909,8 @@
    "defLight": 100,
    "defStandard": 100,
    "defHeavy": 100,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9454": {
@@ -106914,7 +106945,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9455": {
@@ -106949,7 +106981,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9460": {
@@ -106992,7 +107025,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9465": {
@@ -107063,7 +107097,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9467": {
@@ -107098,7 +107133,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9468": {
@@ -107138,7 +107174,8 @@
    "defLight": 120,
    "defStandard": 120,
    "defHeavy": 120,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9469": {
@@ -107178,7 +107215,8 @@
    "defLight": 100,
    "defStandard": 100,
    "defHeavy": 100,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "9470": {
@@ -109470,7 +109508,8 @@
    "defLight": 52,
    "defStandard": 52,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109508,7 +109547,8 @@
    "defLight": 52,
    "defStandard": 52,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109685,7 +109725,8 @@
    "defLight": 52,
    "defStandard": 52,
    "defHeavy": 52,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109757,7 +109798,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109795,7 +109837,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109833,7 +109876,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -109871,7 +109915,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -110011,7 +110056,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -110049,7 +110095,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -110087,7 +110134,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -110125,7 +110173,8 @@
    "defLight": 10,
    "defStandard": 10,
    "defHeavy": 10,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "undead"
@@ -115990,7 +116039,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11154": {
@@ -116034,7 +116084,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11155": {
@@ -116078,7 +116129,8 @@
    "defLight": 600,
    "defStandard": 600,
    "defHeavy": 600,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11175": {
@@ -118345,7 +118397,8 @@
    "defLight": 5,
    "defStandard": 5,
    "defHeavy": 5,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "kalphite"
@@ -118387,7 +118440,8 @@
    "defLight": 5,
    "defStandard": 5,
    "defHeavy": 5,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "kalphite"
@@ -120263,7 +120317,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11790": {
@@ -120307,7 +120362,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11791": {
@@ -120351,7 +120407,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11792": {
@@ -120395,7 +120452,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11793": {
@@ -120439,7 +120497,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11794": {
@@ -120483,7 +120542,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11795": {
@@ -120527,7 +120587,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11796": {
@@ -120571,7 +120632,8 @@
    "defLight": 60,
    "defStandard": 60,
    "defHeavy": 60,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "11797": {
@@ -123519,7 +123581,8 @@
    "defLight": 56,
    "defStandard": 56,
    "defHeavy": 56,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   },
   "attributes": [
    "spectral"
@@ -123557,7 +123620,8 @@
    "defLight": 261,
    "defStandard": 261,
    "defHeavy": 261,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   },
   "attributes": [
    "spectral"
@@ -123600,7 +123664,8 @@
    "defLight": 56,
    "defStandard": 56,
    "defHeavy": 56,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   },
   "attributes": [
    "spectral"
@@ -123643,7 +123708,8 @@
    "defLight": 56,
    "defStandard": 56,
    "defHeavy": 56,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   },
   "attributes": [
    "spectral"
@@ -123715,7 +123781,8 @@
    "defLight": 56,
    "defStandard": 56,
    "defHeavy": 56,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   },
   "attributes": [
    "spectral"
@@ -123994,7 +124061,8 @@
    "defMagic": 440,
    "defLight": 320,
    "defStandard": 320,
-   "defHeavy": 320
+   "defHeavy": 320,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -124036,7 +124104,8 @@
    "defMagic": 440,
    "defLight": 320,
    "defStandard": 320,
-   "defHeavy": 320
+   "defHeavy": 320,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -124078,7 +124147,8 @@
    "defMagic": 440,
    "defLight": 320,
    "defStandard": 320,
-   "defHeavy": 320
+   "defHeavy": 320,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -124120,7 +124190,8 @@
    "defMagic": 440,
    "defLight": 320,
    "defStandard": 320,
-   "defHeavy": 320
+   "defHeavy": 320,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -124288,7 +124359,8 @@
    "defMagic": 440,
    "defLight": 320,
    "defStandard": 320,
-   "defHeavy": 320
+   "defHeavy": 320,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -124693,7 +124765,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "12254": {
@@ -124726,7 +124799,8 @@
    "defMagic": 0,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 100
   }
  },
  "12262": {
@@ -125641,7 +125715,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125679,7 +125754,8 @@
    "defLight": 70,
    "defStandard": 70,
    "defHeavy": 70,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125717,7 +125793,8 @@
    "defLight": 70,
    "defStandard": 70,
    "defHeavy": 70,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125759,7 +125836,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125801,7 +125879,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125838,7 +125917,8 @@
    "defLight": 20,
    "defStandard": 20,
    "defHeavy": 20,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -125906,7 +125986,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 50
   }
  },
  "12336": {
@@ -126404,7 +126485,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "12373": {
@@ -126438,7 +126520,8 @@
    "defMagic": -10,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 60
   },
   "attributes": [
    "demon"
@@ -126474,7 +126557,8 @@
    "defMagic": 0,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 30
   },
   "attributes": [
    "demon"
@@ -126512,7 +126596,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -126548,7 +126633,8 @@
    "defMagic": 0,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 50
   },
   "attributes": [
    "demon"
@@ -126621,7 +126707,8 @@
    "defMagic": 0,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 30
   },
   "attributes": [
    "demon"
@@ -129767,7 +129854,8 @@
    "defLight": 700,
    "defStandard": 700,
    "defHeavy": 700,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "fiery"
@@ -131078,7 +131166,8 @@
    "defLight": 825,
    "defStandard": 825,
    "defHeavy": 825,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "12825": {
@@ -132062,7 +132151,8 @@
    "defLight": 500,
    "defStandard": 500,
    "defHeavy": 500,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13012": {
@@ -132097,7 +132187,8 @@
    "defLight": 500,
    "defStandard": 500,
    "defHeavy": 500,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13013": {
@@ -132131,7 +132222,8 @@
    "defLight": 500,
    "defStandard": 500,
    "defHeavy": 500,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13021": {
@@ -132165,7 +132257,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13029": {
@@ -133943,7 +134036,8 @@
    "defLight": 20,
    "defStandard": 20,
    "defHeavy": 20,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13483": {
@@ -135232,7 +135326,8 @@
    "defMagic": 0,
    "defLight": 0,
    "defStandard": 0,
-   "defHeavy": 0
+   "defHeavy": 0,
+   "freezeResistance": 100
   }
  },
  "13659": {
@@ -135384,7 +135479,8 @@
    "defMagic": 69,
    "defLight": 88,
    "defStandard": 88,
-   "defHeavy": 88
+   "defHeavy": 88,
+   "freezeResistance": 100
   }
  },
  "13663": {
@@ -135418,7 +135514,8 @@
    "defMagic": 150,
    "defLight": 10,
    "defStandard": 10,
-   "defHeavy": 10
+   "defHeavy": 10,
+   "freezeResistance": 100
   }
  },
  "13664": {
@@ -135735,7 +135832,8 @@
    "defLight": 200,
    "defStandard": 200,
    "defHeavy": 200,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -135773,7 +135871,8 @@
    "defLight": 200,
    "defStandard": 200,
    "defHeavy": 200,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "spectral"
@@ -136562,7 +136661,8 @@
    "defMagic": 5,
    "defLight": 30,
    "defStandard": 30,
-   "defHeavy": 30
+   "defHeavy": 30,
+   "freezeResistance": 100
   }
  },
  "13774": {
@@ -136596,7 +136696,8 @@
    "defMagic": 5,
    "defLight": 30,
    "defStandard": 30,
-   "defHeavy": 30
+   "defHeavy": 30,
+   "freezeResistance": 100
   }
  },
  "13775": {
@@ -136630,7 +136731,8 @@
    "defMagic": 5,
    "defLight": 30,
    "defStandard": 30,
-   "defHeavy": 30
+   "defHeavy": 30,
+   "freezeResistance": 100
   }
  },
  "13776": {
@@ -136664,7 +136766,8 @@
    "defMagic": 5,
    "defLight": 30,
    "defStandard": 30,
-   "defHeavy": 30
+   "defHeavy": 30,
+   "freezeResistance": 100
   }
  },
  "13777": {
@@ -136698,7 +136801,8 @@
    "defMagic": 15,
    "defLight": 5,
    "defStandard": 5,
-   "defHeavy": 5
+   "defHeavy": 5,
+   "freezeResistance": 100
   }
  },
  "13778": {
@@ -136732,7 +136836,8 @@
    "defMagic": 15,
    "defLight": 5,
    "defStandard": 5,
-   "defHeavy": 5
+   "defHeavy": 5,
+   "freezeResistance": 100
   }
  },
  "13784": {
@@ -136766,7 +136871,8 @@
    "defLight": 30,
    "defStandard": 30,
    "defHeavy": 30,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13785": {
@@ -136800,7 +136906,8 @@
    "defLight": 30,
    "defStandard": 30,
    "defHeavy": 30,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13787": {
@@ -137401,7 +137508,8 @@
    "defLight": 140,
    "defStandard": 140,
    "defHeavy": 140,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13815": {
@@ -137440,7 +137548,8 @@
    "defLight": 140,
    "defStandard": 140,
    "defHeavy": 140,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "13824": {
@@ -137891,7 +138000,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -137938,7 +138048,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -137985,7 +138096,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -138032,7 +138144,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -138079,7 +138192,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -138116,7 +138230,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -138153,7 +138268,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -138189,7 +138305,8 @@
    "defLight": 350,
    "defStandard": 350,
    "defHeavy": 350,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "dragon"
@@ -139155,7 +139272,8 @@
    "defLight": 700,
    "defStandard": 700,
    "defHeavy": 700,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "14150": {
@@ -139409,7 +139527,8 @@
    "defMagic": 180,
    "defLight": 100,
    "defStandard": 100,
-   "defHeavy": 100
+   "defHeavy": 100,
+   "freezeResistance": 100
   }
  },
  "14313": {
@@ -139511,7 +139630,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "14332": {
@@ -139545,7 +139665,8 @@
    "defLight": 80,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "14362": {
@@ -139578,7 +139699,8 @@
    "defMagic": 120,
    "defLight": 120,
    "defStandard": 120,
-   "defHeavy": 120
+   "defHeavy": 120,
+   "freezeResistance": 100
   }
  },
  "14363": {
@@ -139611,7 +139733,8 @@
    "defMagic": 200,
    "defLight": 80,
    "defStandard": 80,
-   "defHeavy": 60
+   "defHeavy": 60,
+   "freezeResistance": 100
   }
  },
  "14407": {
@@ -140799,7 +140922,8 @@
    "defMagic": 160,
    "defLight": 160,
    "defStandard": 160,
-   "defHeavy": 160
+   "defHeavy": 160,
+   "freezeResistance": 100
   },
   "attributes": [
    "demon"
@@ -141107,7 +141231,8 @@
    "defLight": 0,
    "defStandard": 0,
    "defHeavy": 0,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "14852": {
@@ -144007,7 +144132,8 @@
    "defMagic": 10,
    "defLight": 20,
    "defStandard": 20,
-   "defHeavy": 20
+   "defHeavy": 20,
+   "freezeResistance": 50
   },
   "attributes": [
    "rat"
@@ -144045,7 +144171,8 @@
    "defLight": 261,
    "defStandard": 261,
    "defHeavy": 261,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 33
   }
  },
  "15550": {
@@ -144114,7 +144241,8 @@
    "defLight": 70,
    "defStandard": 70,
    "defHeavy": 70,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15552": {
@@ -144149,7 +144277,8 @@
    "defLight": 70,
    "defStandard": 70,
    "defHeavy": 70,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15553": {
@@ -144219,7 +144348,8 @@
    "defLight": 825,
    "defStandard": 825,
    "defHeavy": 825,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15555": {
@@ -144292,7 +144422,8 @@
    "defLight": 800,
    "defStandard": 800,
    "defHeavy": 800,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15557": {
@@ -144949,7 +145080,8 @@
    "defLight": 460,
    "defStandard": 418,
    "defHeavy": 110,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15629": {
@@ -144984,7 +145116,8 @@
    "defLight": 460,
    "defStandard": 418,
    "defHeavy": 110,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "15677": {
@@ -145747,7 +145880,8 @@
    "defLight": 150,
    "defStandard": 150,
    "defHeavy": 150,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "vampyre3"
@@ -145784,7 +145918,8 @@
    "defLight": 150,
    "defStandard": 150,
    "defHeavy": 150,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "vampyre3"
@@ -146439,7 +146574,8 @@
    "defLight": 205,
    "defStandard": 185,
    "defHeavy": 165,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "golem"
@@ -146482,7 +146618,8 @@
    "defLight": 205,
    "defStandard": 185,
    "defHeavy": 165,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "golem"
@@ -146525,7 +146662,8 @@
    "defLight": 175,
    "defStandard": 155,
    "defHeavy": 135,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "golem"
@@ -146568,7 +146706,8 @@
    "defLight": 175,
    "defStandard": 155,
    "defHeavy": 135,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "golem"
@@ -146712,7 +146851,8 @@
    "defLight": 50,
    "defStandard": 50,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "16354": {
@@ -147628,7 +147768,8 @@
    "defLight": 80,
    "defStandard": 50,
    "defHeavy": 5,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "16641": {
@@ -147665,7 +147806,8 @@
    "defLight": 80,
    "defStandard": 150,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   }
  },
  "16643": {
@@ -147988,7 +148130,8 @@
    "defLight": 50,
    "defStandard": 115,
    "defHeavy": 50,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 100
   },
   "attributes": [
    "flying"
@@ -148031,7 +148174,8 @@
    "magic": 50,
    "defStab": 0,
    "defSlash": 20,
-   "defCrush": -20
+   "defCrush": -20,
+   "freezeResistance": 100
   }
  },
  "16665": {
@@ -148070,7 +148214,8 @@
    "defLight": 100,
    "defStandard": 80,
    "defHeavy": 80,
-   "poisonImmune": true
+   "poisonImmune": true,
+   "freezeResistance": 40
   },
   "attributes": [
    "demon"
@@ -148106,7 +148251,8 @@
    "defMagic": 15,
    "defLight": -45,
    "defStandard": 18,
-   "defHeavy": -50
+   "defHeavy": -50,
+   "freezeResistance": 20
   },
   "attributes": [
    "demon"
@@ -148180,7 +148326,8 @@
    "defMagic": -20,
    "defLight": 30,
    "defStandard": 90,
-   "defHeavy": 20
+   "defHeavy": 20,
+   "freezeResistance": 100
   }
  },
  "16673": {
