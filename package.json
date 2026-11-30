@@ -19,12 +19,14 @@
         "fetch-wiki-skills": "tsx tools/world-export/fetch-wiki-skills.ts",
         "export-cache-weapons": "tsx tools/world-export/export-cache-weapons.ts",
         "export-hitsplats": "tsx tools/world-export/export-hitsplats.ts",
+        "export-prayer-icons": "tsx tools/world-export/export-prayer-icons.ts",
         "export-spells": "tsx tools/world-export/export-spells.ts",
         "export-items": "node --max-old-space-size=8192 --import tsx tools/world-export/export-items.ts",
         "export-skills": "node --max-old-space-size=8192 --import tsx tools/world-export/export-skills.ts",
         "export-map": "node --max-old-space-size=8192 --import tsx tools/world-export/export-map.ts",
         "export-world": "node --max-old-space-size=16384 --import tsx tools/world-export/export-world.ts",
-        "find-dungeon-links": "node --max-old-space-size=8192 --import tsx tools/world-export/find-dungeon-links.ts"
+        "find-dungeon-links": "node --max-old-space-size=8192 --import tsx tools/world-export/find-dungeon-links.ts",
+        "find-prayer-altars": "node --max-old-space-size=8192 --import tsx tools/world-export/find-prayer-altars.ts"
     },
     "dependencies": {
         "three": "^0.187.0"

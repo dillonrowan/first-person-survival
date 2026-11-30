@@ -43,6 +43,8 @@ export type NpcCombatStats = {
     speedTicks: number;
     /** Wiki max hit per style; styles without one use the formula in Osrs.ts. */
     maxHit: Partial<Record<AttackStyle, number>>;
+    /** OSRS Wiki monster attributes ("dragon", "demon", "undead", "rat"...): weapon passives act on them. */
+    attributes?: string[];
     /** OSRS poison severity its attacks can poison with (5 x the starting damage); absent: none. */
     poisonSeverity?: number;
     /** Poison cannot be applied to it (wiki poison resistance 100 or more). */

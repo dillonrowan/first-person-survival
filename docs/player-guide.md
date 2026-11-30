@@ -122,7 +122,7 @@ then the bolts left in all (for example `(5/7 · 23)`).
 ## Skills, Spells, and Attack Styles
 
 Damage follows the Old School RuneScape rules. The combat skills are **Melee** (Attack and Strength
-in one), **Defence**, **Ranged**, **Magic** and **Hitpoints**; the OSRS non-combat skills except
+in one), **Defence**, **Ranged**, **Prayer**, **Magic** and **Hitpoints**; the OSRS non-combat skills except
 Agility, Firemaking and Construction (Mining, Smithing, Herblore, Fishing, Thieving, Cooking,
 Crafting, Fletching, Woodcutting, Runecraft, Slayer, Farming and Hunter) are trained as described in
 [Gathering and Making](#gathering-and-making). Every skill starts at level 1 except Hitpoints at
@@ -140,16 +140,27 @@ Skills are saved in the browser.
   parry stance in time; a stunned person never parries), the trimmed max hit
   splat when you roll your max hit, and green for poison. Hits on you show the same splats near the
   bottom centre of the screen.
-- Your max hit and accuracy come from your skill and the bonuses of everything you wear. Swinging
-  faster than the weapon's OSRS speed does not add damage per second: a swing made sooner than that
-  speed hits for proportionally less.
+- Your max hit and accuracy come from your skill, the bonuses of everything you wear, your prayers
+  and potion boosts, and your weapon's OSRS passive effect (the twisted bow against high-Magic
+  targets, dragon hunter weapons against dragons, the Wilderness weapons in the Wilderness, and so
+  on). Where you hit matters a little (a head hit does 1.5 times as much, a chest hit 0.9), and so
+  does catching a monster unaware (twice as much). Swinging faster than the weapon's OSRS speed does
+  not add damage per second: a swing made sooner than that speed hits for proportionally less, so
+  quick strikes and charged attacks come to the same damage over time.
 - Melee and ranged XP is earned when the NPC you damaged dies, for the damage you dealt it: 4 per
   damage to the skill of your attack style and 1.33 to Hitpoints. Magic XP comes straight away when
   a spell does damage: the spell's base XP plus 2 Magic and 1.33 Hitpoints per damage (a spell that
   splashes for 0 gives none). A level-up shows a message and gives the extra health.
 - Press `X` to cycle your attack style: melee accurate, aggressive or defensive; ranged accurate,
   rapid (a tick faster) or longrange (half the XP to Defence).
-- Health comes back by eating food (below) and by one point a minute.
+- Health comes back by eating food (below) and by one point a minute (two with Rapid Heal).
+- **Prayer.** Bury bones (or scatter demonic ashes) for Prayer XP, and pray at an altar to recharge
+  your prayer points. Press `P` for the prayer tab: the OSRS prayers with their icons; click one to
+  switch it on or off, right click to add it to your quick prayers. In a fight, `1`, `2` and `3`
+  switch Protect from Magic, Missiles and Melee, and `4` the quick prayers. Protection prayers block
+  a monster's attacks of that style (a few bosses get some damage through), and the stat prayers
+  (up to Piety, Rigour and Augury) raise your levels. Prayers drain your points; items with a
+  prayer bonus make them last longer. The points show under your health bar.
 - **Poison.** Some monsters are poisonous (the OSRS wiki's list, for example tribesmen) and can poison
   you with any attack, hit or miss: the message "You have been poisoned!" shows and the health bar
   turns green. Poison hits every 18 seconds, starting at the monster's poison damage and dropping
@@ -173,15 +184,18 @@ Melee, Curse and Vulnerability lower Defence (they do no damage), and some monst
 hit: aberrant spectres (wear a nose peg), banshees (wear earmuffs), leeches, Loar shades, feral
 vampyres and the Mourner's vial. A drained skill shows as current/base in red in the Skills tab
 (`K`), and your attacks and spells use the drained level. Each drained skill comes back one level a
-minute, also after a reload. A chaos druid's Bind holds you in place for a moment. Each cast uses its runes from the inventory (shown on the spell),
+minute (two a minute with Rapid Restore), also after a reload; a potion's boost shows in green and
+wears off one level a minute (every 90 seconds with Preserve). A chaos druid's Bind holds you in place for a moment. Each cast uses its runes from the inventory (shown on the spell),
 except the runes an elemental staff or wand supplies for free (a Staff of air never uses air runes).
+A powered staff (a trident, the sanguinesti staff, Tumeken's shadow, the sceptres) casts its own
+spell instead of the equipped one, with no runes.
 You start with 999 of every rune.
 
 ## Inventory, Equipment, and Bank
 
 Press `Tab` for the side panel: **Inventory** (28 slots; items that stack, such as runes, arrows,
 coins, rune essence and pure essence, take one slot), **Equipment** (head, cape, neck, ammunition,
-weapon, body, shield, legs, hands, feet and ring, with the total bonuses), **Skills** and **Spellbook**.
+weapon, body, shield, legs, hands, feet and ring, with the total bonuses), **Skills**, **Prayer** and **Spellbook**.
 
 - Left click an item to use its first action (Wield, Wear, Eat, Light, Clean…); right click for the
   menu (its options, Use, Drop, Examine). Drag items to move them. Click a worn item to take it off.
@@ -190,7 +204,8 @@ weapon, body, shield, legs, hands, feet and ring, with the total bonuses), **Ski
   `Esc` or `Tab` cancels.
 - Items have skill requirements (a message says what is missing), and a two-handed weapon takes the
   shield off. Only weapons are drawn on the player; armour counts for its bonuses only.
-- Food heals its OSRS amount; you can eat again after 1.8 seconds.
+- Food heals its OSRS amount; you can eat again after 1.8 seconds. Potions have their OSRS effects
+  (boosts, prayer and stat restores, brews, antipoison, antifire) and their own 1.8-second delay.
 - You start with the runes, a bronze sword wielded, arrows in the ammunition slot, and a few spare
   weapons. Items you drop lie on the ground for 3 minutes. Killed NPCs drop what their OSRS drop
   table says. Items also lie around the world and come back a minute after you take them.
@@ -303,7 +318,8 @@ Some NPCs fight in more than one way. Dragons sometimes breathe fire in a cone i
 when you stand next to them, so step out of the cone or behind them (or wear the anti-dragon
 shield). The King Black Dragon breathes from across his lair: fire, or a toxic breath that may
 poison you, an icy one that may freeze you in place, or a shocking one that may drain your combat
-levels; the anti-dragon shield cuts all four and makes their effects rarer. Callisto (in his den
+levels; the anti-dragon shield and Protect from Magic cut all four and make their effects rarer,
+and the shield with an antifire potion stops his fire. Callisto (in his den
 in the deep Wilderness) and Artio (in Hunter's End) attack as soon as you walk in: a heavy swipe
 when you are next to them, crescents across the den when you are not, and now and then a slow
 white orb you can sidestep, which throws you three tiles back and hurts more the closer the wall
@@ -385,7 +401,9 @@ Combat is unavailable while flying. Target interaction is also unavailable in fl
 | `G` | Cast the equipped spell |
 | `Q` | Wield the next weapon in the inventory |
 | `X` | Cycle attack style |
-| `Tab` / `K` / `B` | Inventory and equipment / skills / spellbook |
+| `Tab` / `K` / `P` / `B` | Inventory and equipment / skills / prayer / spellbook |
+| `1` / `2` / `3` | Protect from Magic / Missiles / Melee |
+| `4` | Quick prayers on or off |
 | `M` | World map: drag to pan, wheel to zoom; marks you, the essence altars, mining sites and fishing spots |
 | Mouse wheel | Zoom between first and third person |
 | `Shift` | Sprint or fly faster |

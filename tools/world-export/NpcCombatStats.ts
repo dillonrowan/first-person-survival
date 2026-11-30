@@ -66,5 +66,6 @@ export function combatStatsFor(npc: CombatNpc, wiki?: WikiAttackRow): NpcCombatS
         // The wiki gives the starting damage; damage is floor((severity + 4) / 5), so 5 x damage.
         ...(w.poisonous ? { poisonSeverity: 5 * w.poisonous } : {}),
         ...(w.poisonImmune ? { poisonImmune: true } : {}),
+        ...(wiki?.attributes?.length ? { attributes: [...wiki.attributes] } : {}),
     };
 }

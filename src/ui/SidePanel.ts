@@ -4,7 +4,7 @@ import type { ItemIcons } from "../items/ItemIcons";
 import type { PlayerItems } from "../items/PlayerItems";
 import type { EquipSlot, ItemInfo } from "../world/ItemFormat";
 
-export type SidePanelTab = "inventory" | "equipment" | "skills" | "spellbook";
+export type SidePanelTab = "inventory" | "equipment" | "skills" | "prayer" | "spellbook";
 
 export type SidePanelHooks = {
     /** Eat the food in an inventory slot. */
@@ -43,7 +43,7 @@ const EQUIPMENT_LAYOUT: (EquipSlot | null)[][] = [
 type MenuEntry = { label: string; run: () => void };
 
 /**
- * The Tab panel: Inventory (4 x 7 grid), Equipment, Skills and Spellbook tabs, and the bank beside
+ * The Tab panel: Inventory (4 x 7 grid), Equipment, Skills, Prayer and Spellbook tabs, and the bank beside
  * the inventory when a booth or banker is used. Left click runs an item's first action, right click
  * opens its menu, dragging swaps slots.
  */
@@ -63,7 +63,7 @@ export class SidePanel {
         private readonly db: ItemDb,
         private readonly icons: ItemIcons,
         /** Refreshes of the skills and spellbook tabs, called whenever the panel is shown. */
-        private readonly tabs: Record<"skills" | "spellbook", { refresh(): void }>,
+        private readonly tabs: Record<"skills" | "prayer" | "spellbook", { refresh(): void }>,
         private readonly hooks: SidePanelHooks,
     ) {
         element.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) =>
@@ -116,7 +116,7 @@ export class SidePanel {
     refresh(): void {
         if (this.element.classList.contains("hidden") && !this.bankOpen) return;
         this.element.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === this.tab));
-        for (const id of ["inventory", "equipment", "skills", "spellbook"] as const) {
+        for (const id of ["inventory", "equipment", "skills", "prayer", "spellbook"] as const) {
             this.element.querySelector<HTMLElement>(`#tab-${id}`)?.classList.toggle("hidden", id !== this.tab);
         }
         if (this.tab === "inventory") this.renderInventory();
@@ -286,7 +286,7 @@ export class SidePanel {
         line("Defence stab / slash / crush", `${b.defStab} / ${b.defSlash} / ${b.defCrush}`);
         line("Defence magic / ranged", `${b.defMagic} / ${b.defRanged}`);
         line("Melee / ranged strength", `${b.strength} / ${b.rangedStrength}`);
-        line("Magic damage", `${b.magicDamage}%`);
+        line("Magic damage / prayer", `${b.magicDamage}% / ${b.prayer ?? 0}`);
         wrap.append(layout, table);
         this.element.querySelector("#tab-equipment")!.replaceChildren(wrap);
     }

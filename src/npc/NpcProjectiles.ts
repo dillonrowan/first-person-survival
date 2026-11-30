@@ -29,6 +29,8 @@ export type NpcProjectile = {
     breath?: DragonBreath;
     /** The NPC that shot it, for its on-hit effects. */
     shooter?: object;
+    /** What gets through the protection prayer (NpcAttack.throughPrayer). */
+    throughPrayer?: { share?: number; max?: number };
     /** Where it was shot from, for the push direction. */
     fromX: number;
     fromY: number;

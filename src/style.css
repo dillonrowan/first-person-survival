@@ -385,6 +385,16 @@ kbd {
     background: #d9b23a;
 }
 
+/* Prayer points: OSRS's prayer orb blue, lit while a prayer is on. */
+#bar-prayer {
+    background: #3a8fd9;
+}
+
+#bar-prayer.praying {
+    background: #7cc4ff;
+    box-shadow: 0 0 8px #7cc4ff;
+}
+
 #bar-adrenaline {
     background: #7a4fd0;
 }
@@ -439,6 +449,7 @@ kbd {
 
 /* --- Hitsplats, health text, style and spell lines --- */
 #health-text,
+#prayer-text,
 #combat-style,
 #spell-name {
     color: #fff;
@@ -615,6 +626,11 @@ kbd {
     color: #ff5b4a;
 }
 
+/* A boosted skill (a potion): current/base in green. */
+.skill-row strong.boosted {
+    color: #5fdc5f;
+}
+
 .skill-row small,
 .spell-row small {
     grid-column: 1 / -1;
@@ -657,6 +673,74 @@ kbd {
 #tab-spellbook {
     max-height: 70vh;
     overflow-y: auto;
+}
+
+/* --- Prayer tab: OSRS prayer icons, 5 to a row --- */
+.prayer-heading {
+    margin-bottom: 6px;
+    color: #cfd8e0;
+    text-align: center;
+}
+
+.prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+
+.prayer-icon {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: #272c31;
+    color: #eee;
+    cursor: pointer;
+}
+
+.prayer-icon i {
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* The beige circle OSRS draws around an active prayer. */
+.prayer-icon.on {
+    border-color: #e8d9a8;
+    background: #6b6150;
+}
+
+.prayer-icon.locked {
+    opacity: 0.35;
+}
+
+/* In the quick prayers: a small mark at the corner. */
+.prayer-icon.quick {
+    box-shadow: inset 0 0 0 2px #3a8fd9;
+}
+
+.prayer-quick {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: 1px solid #3a4652;
+    border-radius: 4px;
+    background: #272c31;
+    color: #eee;
+    text-align: left;
+    cursor: pointer;
+}
+
+.prayer-quick.on {
+    border-color: #7cc4ff;
+    background: #2c3e50;
+}
+
+.prayer-keys {
+    display: block;
+    margin-top: 6px;
+    color: #aab;
 }
 
 #bank-panel {

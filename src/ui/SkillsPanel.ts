@@ -20,10 +20,15 @@ export class SkillsPanel {
             const name = document.createElement("span");
             name.textContent = SKILL_NAMES[id];
             const lvl = document.createElement("strong");
-            // Drained skills show their current level over the base level, as in OSRS.
-            const current = this.skills.current(id);
-            lvl.textContent = current === level ? String(level) : `${current}/${level}`;
-            lvl.classList.toggle("drained", current < level);
+            // Drained or boosted skills show their current level over the base level, as in OSRS;
+            // Melee shows Attack and Strength apart when a potion or brew moved only one.
+            const atk = id === "melee" ? this.skills.attackLevel() : this.skills.current(id);
+            const str = id === "melee" ? this.skills.strengthLevel() : atk;
+            const current = atk === str ? String(atk) : `${atk}·${str}`;
+            lvl.textContent = atk === level && str === level ? String(level) : `${current}/${level}`;
+            lvl.title = id === "melee" && atk !== str ? `Attack ${atk}, Strength ${str}` : "";
+            lvl.classList.toggle("drained", Math.min(atk, str) < level);
+            lvl.classList.toggle("boosted", Math.min(atk, str) >= level && Math.max(atk, str) > level);
             const detail = document.createElement("small");
             detail.textContent = `${Math.floor(xp).toLocaleString()} xp · ${next}`;
             row.append(name, lvl, detail);

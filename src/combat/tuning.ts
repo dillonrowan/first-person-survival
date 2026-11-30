@@ -249,8 +249,18 @@ export const tuning = {
 
     // --- 16.5 Enemy damage [gh 0x224d5840] ---
     // Damage is OSRS now (Osrs.ts): the accuracy roll, max hit and rate; see docs/combat-movement-spec.md 5.
-    /** A quick strike HitPow, which counts as x1 damage; other moves scale around it. [design] */
-    osrsQuickHitPow: 0.7,
+    // On top of those, where the blow lands, the move and a sneak attack scale a rolled hit, kept small
+    // so that levels and gear decide a fight more than aim does. [design]
+    /** Hit-zone factor on an OSRS hit, by where it struck the body (the same bands as hitboxMultiplier). [design] */
+    osrsHitbox: { head: 1.5, chest: 0.9, stomach: 1, legs: 1.1 },
+    /**
+     * Move factor on an OSRS hit. The rate already pays a slower move for the time it took, so quick
+     * strikes, power attacks and rushes all come to the same damage per second; the moves that need a
+     * jump, a target on the ground or full adrenaline get a little more. [design]
+     */
+    osrsMoveFactor: { quick: 1, power: 1, rush: 1, fall: 1.5, trample: 1.5, huge: 2 },
+    /** A hit on a target that has not noticed the player (a sneak attack). [design] */
+    osrsUnawareMultiplier: 2,
     /** Most the rate x move x hit zone x awareness factor can multiply a rolled hit by. [design] */
     osrsMaxDamageMultiplier: 3,
     /** Spell projectile speed, tiles/s. [design] */
@@ -259,6 +269,8 @@ export const tuning = {
     spellCastCooldown: 1.2,
     /** Seconds between eating two foods. [OSRS: 3 ticks] */
     eatDelay: 1.8,
+    /** Seconds between drinking two potion doses; food has its own timer. [OSRS: 3 ticks] */
+    drinkDelay: 1.8,
     /** Seconds a ground item from the world takes to come back after it is taken. [design] */
     groundItemRespawn: 60,
     /** Seconds a dropped item lies before it disappears. [OSRS: 3 minutes] */

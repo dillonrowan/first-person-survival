@@ -23,17 +23,24 @@ export type CombatHudState = {
     spellName?: string;
     /** The health bar turns green while poisoned, as the OSRS hitpoints orb does. */
     poisoned?: boolean;
+    /** Prayer points as a share of the Prayer level. */
+    prayer?: number;
+    /** "Prayer 43 / 70 · Protect from Melee" */
+    prayerText?: string;
+    /** True while any prayer is on: the bar glows, as the OSRS prayer orb lights up. */
+    praying?: boolean;
 };
 
-/** Health, stamina and adrenaline bars, the charge ring, hit markers and the red damage flash. */
+/** Health, prayer, stamina and adrenaline bars, the charge ring, hit markers and the red damage flash. */
 export class CombatHud {
-    private readonly bars: Record<"health" | "stamina" | "adrenaline", HTMLElement>;
+    private readonly bars: Record<"health" | "prayer" | "stamina" | "adrenaline", HTMLElement>;
     private readonly charge: HTMLElement;
     private readonly hitMarker: HTMLElement;
     private readonly flash: HTMLElement;
     private readonly weapon: HTMLElement;
     private readonly shield: HTMLElement;
     private readonly healthText: HTMLElement;
+    private readonly prayerText: HTMLElement;
     private readonly style: HTMLElement;
     private readonly spell: HTMLElement;
     private flashTime = Infinity;
@@ -49,6 +56,7 @@ export class CombatHud {
         };
         this.bars = {
             health: el("bar-health"),
+            prayer: el("bar-prayer"),
             stamina: el("bar-stamina"),
             adrenaline: el("bar-adrenaline"),
         };
@@ -58,6 +66,7 @@ export class CombatHud {
         this.weapon = el("weapon-name");
         this.shield = el("shield-name");
         this.healthText = el("health-text");
+        this.prayerText = el("prayer-text");
         this.style = el("combat-style");
         this.spell = el("spell-name");
     }
@@ -80,6 +89,9 @@ export class CombatHud {
             bar.style.width = `${Math.round(Math.min(1, Math.max(0, f)) * 1000) / 10}%`;
         };
         width(this.bars.health, state.health);
+        width(this.bars.prayer, state.prayer ?? 0);
+        this.bars.prayer.classList.toggle("praying", !!state.praying);
+        this.prayerText.textContent = state.prayerText ?? "";
         width(this.bars.stamina, state.stamina);
         width(this.bars.adrenaline, state.adrenaline);
         this.bars.adrenaline.classList.toggle("full", state.adrenaline >= 1);

@@ -232,18 +232,38 @@ static scanning could not follow). The project's own formula was `WDmg × HitPow
 
 Damage is now OSRS's `[design, from oldschool.runescape.wiki: Damage per second, Combat level,
 Experience]`, in `src/combat/Osrs.ts`. The skills are **Melee** (OSRS Attack and Strength in one),
-Defence, Ranged, Magic and Hitpoints; they start at level 1 (Hitpoints 10), are saved in
+Defence, Ranged, Prayer, Magic and Hitpoints; they start at level 1 (Hitpoints 10), are saved in
 `localStorage` and level up by the OSRS XP table.
 
 **Player attack.** Rolled when the attack starts (melee swing, arrow, bolt or spell):
 
 | Style | Attack roll | Max hit | NPC defence it meets |
 | --- | --- | --- | --- |
-| Melee | `(Melee + styleAccuracy + 8) × (attackBonus + 64)` for the weapon's best of stab, slash, crush | `floor(((Melee + styleStrength + 8) × (meleeStrength + 64) + 320) / 640)` | the NPC's stab, slash or crush defence |
-| Ranged | `(Ranged + styleAccuracy + 8) × (rangedAttack + 64)` | `floor(0.5 + (Ranged + styleStrength + 8) × (rangedStrength + 64) / 640)` (ammunition strength included) | standard, or heavy for a crossbow |
-| Magic | `(Magic + 9) × (magicAttack + 64)` | `floor(spellMaxHit × (1 + magicDamage%))` | magic |
+| Melee | `(floor(Attack × prayer) + styleAccuracy + 8) × (attackBonus + 64)` for the weapon's best of stab, slash, crush | `floor(((floor(Strength × prayer) + styleStrength + 8) × (meleeStrength + 64) + 320) / 640)` | the NPC's stab, slash or crush defence |
+| Ranged | `(floor(Ranged × prayer) + styleAccuracy + 8) × (rangedAttack + 64)` | `floor(0.5 + (floor(Ranged × prayer) + styleStrength + 8) × (rangedStrength + 64) / 640)` (ammunition strength included) | standard, or heavy for a crossbow |
+| Magic | `(floor(Magic × prayer) + 9) × (magicAttack + 64)` | `floor(spellMaxHit × (1 + (magicDamage% + prayer magic damage%)))` | magic |
 
-The bonuses are the sums over the 11 equipment slots (cache item params 0-4, 10, 12, 189, 299).
+Attack and Strength are both the Melee level, each with its own potion boost or brew lowering
+(`PlayerSkills.attackLevel`, `strengthLevel`); Ranged and Magic are their current levels. `prayer`
+is the multiplier of the prayers on (`src/combat/Prayers.ts` `[wiki: Prayer]`): Piety +20% attack
+and +23% strength, Rigour +20% and +23% ranged, Augury +25% magic and +4% magic damage, and the
+smaller ones. Potions boost from the base level (`src/items/Potions.ts` `[wiki: each potion]`:
+super combat 5 + 15%, ranging 4 + 10%, magic 4...).
+
+The bonuses are the sums over the 11 equipment slots (cache item params 0-4, 10, 12, 189, 299;
+11 is the prayer bonus, which slows prayer drain).
+
+**Weapon passives** (`src/combat/Passives.ts`, `[wiki: Passive effect]` and each item's page) then
+change the attack roll and max hit against the target, each multiplier floored in turn: the twisted
+bow by the target's Magic, dragon hunter weapons against dragons, Craw's and Webweaver bows, the
+chainmaces and the sceptres +50% in the Wilderness, Arclight, Silverlight and the scorching bow
+against demons, the keris against kalphites, bone weapons +10 against rats, the colossal blade +2
+per tile of the target's size, Osmumten's fang (two accuracy rolls on stab, 15% to 85% of the max),
+the scythe (a second and third hit at half the max each on a 2x2 or bigger target), crystal armour
+with a crystal bow, obsidian armour and the berserker necklace with obsidian weapons, and
+Inquisitor's armour on crush. Enchanted bolts have their OSRS effects (opal, pearl, emerald, ruby,
+diamond, dragonstone, onyx; 10% stronger from a Zaryte crossbow). The monster attributes come from
+the wiki (`NpcCombatStats.attributes`).
 Styles: melee accurate (+3 attack), aggressive (+3 strength), defensive (+3 defence); ranged accurate
 (+3 attack and strength), rapid (one tick faster), longrange (+3 defence); a spell has no style bonus.
 
@@ -275,13 +295,18 @@ the view swaying.
 A parry stance raised in time and facing the NPC (as against any melee strike) blocks that blow
 instead: no stun. Every blow taken on the parry stance rattles the held weapon.
 The humanoid clips are in `tools/blender/hit_clips.py`. A hit rolls uniformly from 0 to the max hit, and 0 becomes 1. The roll is then scaled
-by `rate × move × hit zone × awareness`, at most ×3 (`tuning.osrsMaxDamageMultiplier`):
+by `rate × move × hit zone × awareness`, at most ×3 (`tuning.osrsMaxDamageMultiplier`). These are
+kept small so that levels and gear decide a fight more than aim does `[design]`:
 
 - `rate` is the share of the weapon's OSRS attack interval (cache param 14 ticks of 0.6 s; spells
-  5 ticks) that has passed since the previous attack, at most 1. The game keeps its real-time swing
-  rates, so quick swings add up to the damage per second of the OSRS interval.
-- `move` is the move's HitPow over a quick strike's 0.7, between 0.5 and 2 (melee only); hit zone is
-  16.5's head ×3, chest ×0.5, stomach ×1, legs ×1.25; unaware NPCs take ×3.
+  5 ticks, a powered staff its own speed) that has passed since the previous attack, at most 1. The
+  game keeps its real-time swing rates, so quick swings add up to the damage per second of the OSRS
+  interval.
+- `move` (`tuning.osrsMoveFactor`, melee only) is 1 for quick strikes, power attacks and rushes,
+  which therefore all come to the same damage per second, since `rate` already pays a slower move for
+  its time; 1.5 for a falling attack or trample and 2 for the adrenaline-full huge attack. The hit
+  zone (`tuning.osrsHitbox`, on 16.5's height bands) is head ×1.5, chest ×0.9, stomach ×1, legs
+  ×1.1; unaware NPCs take ×2 (`tuning.osrsUnawareMultiplier`).
 
 Fractions round up with that probability. Thrown props, falls, wall slams and flying bodies keep
 their own damage, but as a share of 100 health applied to the target's own maximum health
@@ -293,7 +318,7 @@ Ranged and 2 Defence; defensive: Defence) and 4/3 to Hitpoints. Magic XP is paid
 does damage lands: its base XP plus 2 Magic and 4/3 Hitpoints per damage; a splash gives none.
 
 **Levels.** `xp(L) = floor(1/4 × Σ floor(l + 300 × 2^(l/7)))`; combat level
-`floor((Defence + Hitpoints)/4 + max(13/40 × 2 × Melee, 13/40 × floor(1.5 × Ranged), 13/40 × floor(1.5 × Magic)))`.
+`floor((Defence + Hitpoints + floor(Prayer / 2))/4 + max(13/40 × 2 × Melee, 13/40 × floor(1.5 × Ranged), 13/40 × floor(1.5 × Magic)))`.
 
 **Poison** `[wiki: Poison]`. A poison has a severity S; every 30 ticks (18 s) it hits for
 `floor((S + 4) / 5)` and S drops by one, so the damage falls by one every five hits until S is 0.
@@ -312,8 +337,11 @@ a fixed pixel size, up to four at once in the OSRS slots (middle; 20 px above; 1
 
 **Spells.** The 20 standard-spellbook combat spells (Wind Strike to Fire Surge) with their OSRS
 level, max hit at unlock, XP and runes; one spell is equipped at a time and costs its runes from the
-inventory (an elemental staff or wand supplies its element's runes endlessly). A spell flies at
-18 tiles/s without gravity and is gone at a wall.
+inventory (an elemental staff or wand supplies its element's runes endlessly; the staff of the dead
+keeps them 1 time in 8 and the kodai wand 3 in 20). A powered staff (the tridents, the sanguinesti
+staff, Tumeken's shadow, the accursed, Thammaron's and warped sceptres, the Eye of Ayak, the bone
+staff) casts its own spell instead, without runes, its max hit from the Magic level in use `[wiki:
+Maximum magic hit]`. A spell flies at 18 tiles/s without gravity and is gone at a wall.
 
 **Spell graphics** `[cache: spot animations, config archive 13]`. Each spell has its OSRS cast,
 projectile and impact spot animation (Wind Strike 90, 91, 92; the table is `SPELL_GRAPHICS` in
@@ -949,9 +977,13 @@ Event 2152 (weapon swoosh) comes 0.15–0.25 s before the impact; that is the vi
   refreshed by `npm run fetch-wiki-attacks`), the melee type (stab, slash or crush) and the attack
   speed in ticks. An NPC without exported stats uses its combat level for every level.
 - An NPC strike rolls the NPC's attack roll (`(level + 9) × (bonus + 64)` for its style, magic for
-  dragonfire and icy breath) against the player's defence roll for that style: `(Defence + 8 (+3
-  defensive)) × (defence bonus + 64)`, or for magic `(floor(0.7 × Magic + 0.3 × Defence) + 8) ×
-  (magic defence + 64)`. A miss deals 0 and still shoves and flinches the player. A melee blow taken
+  dragonfire and icy breath) against the player's defence roll for that style: `(floor(Defence ×
+  prayer) + 8 (+3 defensive)) × (defence bonus + 64)`, or for magic `(floor(0.7 × floor(Magic ×
+  prayer) + 0.3 × floor(Defence × prayer)) + 8) × (magic defence + 64)`. A miss deals 0 and still
+  shoves and flinches the player. The matching protection prayer blocks a melee, ranged or magic
+  attack whole [wiki: Prayer], except what a fight lets through: half of Callisto's and Artio's
+  swipe, half of Obor's throw, 0 to 1 of Scurrius's rats' bites; a blocked blow neither poisons nor
+  knocks back (Callisto's knockback orb is magic). A melee blow taken
   on the parry stance is rolled the same way, and `blockDamageShare` (30%, at least 1) of a non-zero
   roll gets through, with no shove or flinch. A hit rolls 0 to
   the style's wiki max hit (the OSRS formula from its levels without one), scaled by the share of
@@ -988,14 +1020,19 @@ Event 2152 (weapon swoosh) comes 0.15–0.25 s before the impact; that is the vi
   An NPC that only shoots or casts engages from 6 tiles and holds about 5.
 - Player block: hold right mouse. A melee hit from inside the weapon's parry cone (6) is parried
   (no damage) unless the attack breaks parries. Arrows, spells and breath cannot be parried.
-- Anti-dragon shield (worn in the shield slot): dragonfire's max hit is a tenth, but not icy
-  breath's, and not while a bow takes both hands. Its defence bonuses count like any shield's.
-  The King Black Dragon's breaths have their own maxima [wiki: Dragonfire/King Black Dragon]: fire
-  65, or 15 behind the shield; his toxic, icy and shocking breaths 50, or 10. Half his breaths are
-  fire, a sixth each special [wiki: Mod Ash]; a special's successful hit poisons (from 8), freezes
-  (6 s) or drains 2 from each drainable skill half the time, one time in eight behind the shield.
+- Dragonfire protection: the anti-dragon shield (worn in the shield slot, not while a bow takes
+  both hands), Protect from Magic and an antifire or super antifire potion, in any mix, set the max
+  hit by the wiki's table [wiki: Dragonfire, "Damage reduction"]: ordinary dragonfire 50 (30 when
+  the player wins the roll; it always burns), 5 behind the shield, 10 with the prayer, 35 with an
+  antifire alone, 0 with a super antifire or a shield and an antifire. The King Black Dragon's
+  breaths have their own column: fire 65, 15 behind the shield, 20 with the prayer, 0 with a shield
+  and an antifire; his toxic, icy and shocking breaths 50, 10 behind the shield, 15 with the prayer,
+  and never less than 10. Half his breaths are fire, a sixth each special [wiki: Mod Ash]; a
+  special's successful hit poisons (from 8), freezes (6 s) or drains 2 from each drainable skill half
+  the time, one time in eight behind the shield or the prayer.
 - Death: after 4 s (`mm_player_death_fadeout_duration`) the player respawns with full health,
-  keeping items and skills.
+  keeping items and skills; prayers are off, the prayer points full, and every boost, drain, poison
+  and antifire gone.
 - Items: a 28-slot inventory, a bank, 11 equipment slots, NPC drops from the wiki drop tables
   and items lying in the world (docs/player-guide.md); the equipment bonuses, attack speed and
   skill requirements come from the cache item params.
@@ -1105,8 +1142,9 @@ Sources: the player state handlers `[gh: 0x22446a40 sword idle, 0x224473c0 sword
   the weapon weighs, so a charged blow lands fast `[design]`.
 - Hit zones scale damage on NPCs (16.5, `hitboxes_modifier`): head ×3, chest ×0.5, stomach ×1,
   limbs ×1.25 `[data: npc_guard]`. Here the zone comes from where the ray meets the body's height:
-  top 15% head, next 25% chest, next 15% stomach, the rest legs `[design]`. The zone multiplies the
-  rolled OSRS damage (5.2).
+  top 15% head, next 25% chest, next 15% stomach, the rest legs `[design]`. On the rolled OSRS
+  damage (5.2) the zones are smaller: head ×1.5, chest ×0.9, stomach ×1, legs ×1.1 `[design]`; props
+  without stats still take the guard's.
 
 ## 19. Physics: props, impacts and falls
 

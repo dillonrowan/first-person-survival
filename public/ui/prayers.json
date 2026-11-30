@@ -1,0 +1,122 @@
+{
+ "image": "prayers.png",
+ "cell": 30,
+ "icons": {
+  "thickSkin": {
+   "x": 0,
+   "y": 0
+  },
+  "burstOfStrength": {
+   "x": 30,
+   "y": 0
+  },
+  "clarityOfThought": {
+   "x": 60,
+   "y": 0
+  },
+  "rockSkin": {
+   "x": 90,
+   "y": 0
+  },
+  "superhumanStrength": {
+   "x": 120,
+   "y": 0
+  },
+  "improvedReflexes": {
+   "x": 150,
+   "y": 0
+  },
+  "rapidRestore": {
+   "x": 180,
+   "y": 0
+  },
+  "rapidHeal": {
+   "x": 210,
+   "y": 0
+  },
+  "protectItem": {
+   "x": 0,
+   "y": 30
+  },
+  "steelSkin": {
+   "x": 30,
+   "y": 30
+  },
+  "ultimateStrength": {
+   "x": 60,
+   "y": 30
+  },
+  "incredibleReflexes": {
+   "x": 90,
+   "y": 30
+  },
+  "protectFromMagic": {
+   "x": 120,
+   "y": 30
+  },
+  "protectFromMissiles": {
+   "x": 150,
+   "y": 30
+  },
+  "protectFromMelee": {
+   "x": 180,
+   "y": 30
+  },
+  "redemption": {
+   "x": 210,
+   "y": 30
+  },
+  "retribution": {
+   "x": 0,
+   "y": 60
+  },
+  "smite": {
+   "x": 30,
+   "y": 60
+  },
+  "sharpEye": {
+   "x": 60,
+   "y": 60
+  },
+  "mysticWill": {
+   "x": 90,
+   "y": 60
+  },
+  "hawkEye": {
+   "x": 120,
+   "y": 60
+  },
+  "mysticLore": {
+   "x": 150,
+   "y": 60
+  },
+  "eagleEye": {
+   "x": 180,
+   "y": 60
+  },
+  "mysticMight": {
+   "x": 210,
+   "y": 60
+  },
+  "chivalry": {
+   "x": 0,
+   "y": 90
+  },
+  "piety": {
+   "x": 30,
+   "y": 90
+  },
+  "preserve": {
+   "x": 60,
+   "y": 90
+  },
+  "rigour": {
+   "x": 90,
+   "y": 90
+  },
+  "augury": {
+   "x": 120,
+   "y": 90
+  }
+ }
+}

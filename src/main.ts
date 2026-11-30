@@ -54,6 +54,9 @@ import { loadRodModel, rodModelFile } from "./combat/HeldRod";
 import { environmentDamage } from "./combat/Osrs";
 import { LevelUp, PlayerSkills, SKILL_NAMES } from "./combat/Skills";
 import { Spellbook } from "./combat/Spells";
+import { PlayerPrayers, type PrayerId, prayerById } from "./combat/Prayers";
+import { applyPotion, potionEffect } from "./items/Potions";
+import { PrayerPanel } from "./ui/PrayerPanel";
 import { GroundItems, GroundEntry } from "./items/GroundItems";
 import { rollDrops } from "./items/Drops";
 import { ItemDb } from "./items/ItemDb";
@@ -83,6 +86,14 @@ import { createWorldMaterials } from "./world/WorldMaterials";
 import { loadWorldTextures } from "./world/WorldTextures";
 
 const WORLD_URL = `${import.meta.env.BASE_URL}world/`;
+/** Prayer hotkeys: the three protection prayers and the quick prayers. */
+const PRAYER_KEYS: Record<string, PrayerId | "quick"> = {
+    Digit1: "protectFromMagic",
+    Digit2: "protectFromMissiles",
+    Digit3: "protectFromMelee",
+    Digit4: "quick",
+};
+const PROTECT_NAMES = { magic: "Protect from Magic", ranged: "Protect from Missiles", melee: "Protect from Melee" } as const;
 /** The NPC whose cache model is the player's body when there is no player.glb. */
 const PLAYER_BODY_NPC = "Hans";
 
@@ -401,6 +412,9 @@ async function main(): Promise<void> {
         items,
         () => items.equipment.get("shield")?.id,
     );
+    // The prayer book, saving its quick prayers; worn items' prayer bonus slows the drain.
+    combat.prayers = new PlayerPrayers(skills, browserStorage());
+    combat.prayers.prayerBonus = () => items.bonuses().prayer ?? 0;
     const loadItemModel = async (file: string) => {
         // Small and on screen (inventory icons, a held tool): ahead of the region and NPC downloads,
         // which otherwise take every connection while the map streams in.
@@ -649,6 +663,7 @@ async function main(): Promise<void> {
                     share: 1 / a.hitTimes.length,
                     ...(a.knockBack ? { knockBack: a.knockBack } : {}),
                     ...(a.minHit ? { minHit: a.minHit } : {}),
+                    ...(a.throughPrayer ? { throughPrayer: a.throughPrayer } : {}),
                 },
                 npc.facingCos(body.x, body.y) >= Math.cos(tuning.npcStrikeCone),
             );
@@ -699,6 +714,7 @@ async function main(): Promise<void> {
                 const breath = a.style === "dragonfire" ? pickBreath(npc.appearance.id, Math.random) : undefined;
                 const gfx = spell ? spell.gfx : breath ? breath.gfx : a.style === "ranged" ? effects?.ranged : undefined;
                 projectile.shooter = npc;
+                if (a.throughPrayer) projectile.throughPrayer = a.throughPrayer;
                 if (spell) projectile.npcSpell = spell;
                 if (breath) projectile.breath = breath;
                 if (gfx) {
@@ -755,6 +771,7 @@ async function main(): Promise<void> {
     const skillsChanged = () => {
         skillsPanel.refresh();
         spellbookPanel.refresh();
+        prayerPanel.refresh();
     };
     const killed = (npc: Npc) => {
         xpGained(skills.addXp(npc.xpLedger.drain()));
@@ -820,6 +837,14 @@ async function main(): Promise<void> {
             combat.combatant.hurt(amount, "flinch");
             combatHud.showDamage(amount);
             hitsplats.addPlayer("damage", amount);
+        },
+        rechargePrayer: () => {
+            combat.prayers.resetCounter();
+            const missing = skills.level("prayer") - skills.current("prayer");
+            if (missing <= 0) return false;
+            skills.restore("prayer", missing);
+            skillsChanged();
+            return true;
         },
         log: (text) => messageLog.add(text),
         message: (text) => ui.showMessage(text),
@@ -922,7 +947,66 @@ async function main(): Promise<void> {
         else messageLog.add("Nothing interesting happens.");
     };
     let eatCooldown = 0;
+    /** Potions have their own 3-tick delay, apart from food's [wiki: Potions]. */
+    let drinkCooldown = 0;
     const skillsPanel = new SkillsPanel(document.getElementById("tab-skills")!, skills);
+    const prayerPanel = new PrayerPanel(document.getElementById("tab-prayer")!, combat.prayers, skills, import.meta.env.BASE_URL);
+    combat.prayers.onChange = () => prayerPanel.refresh();
+    combat.prayers.onMessage = (text) => ui.showMessage(text);
+    combat.antifire.onMessage = (text) => ui.showMessage(text);
+    combat.onRedemption = (heal) => {
+        ui.showMessage(`Your prayers heal you for ${heal}.`);
+        prayerPanel.refresh();
+    };
+    /**
+     * Retribution: on death, a burst that hurts every monster next to the player, up to a quarter of
+     * the Prayer level [wiki: "targets in a 3x3 radius"].
+     */
+    const retribution = () => {
+        if (!combat.prayers.isOn("retribution") || !npcs) return;
+        const max = Math.floor(skills.level("prayer") / 4);
+        for (const npc of npcs.all()) {
+            if (npc.plane !== player.plane || npc.combatant.dead || !npc.attackable) continue;
+            const gap = Math.hypot(npc.body.x - player.x, npc.body.y - player.y) - npc.body.radius;
+            if (gap > 1.5) continue;
+            const damage = Math.floor(Math.random() * (max + 1));
+            npc.combatant.hurt(damage, "flinch");
+            hitsplats.addNpc(npc, damage > 0 ? "damage" : "block", damage);
+        }
+    };
+    /** Eats the food in an inventory slot, at most once per eat delay. */
+    const eat = (slot: number) => {
+        if (eatCooldown > 0 || combat.combatant.dead) {
+            return;
+        }
+        const message = items.eat(slot, combat.combatant);
+        if (message) {
+            eatCooldown = tuning.eatDelay;
+            ui.showMessage(message);
+        }
+    };
+    /** Drinks a dose from an inventory slot: the potion's effects, then the dose goes (SkillSystem). */
+    const drink = (slot: number): boolean => {
+        const stack = items.inventory.slots[slot];
+        const info = stack && itemDb.get(stack.id);
+        const effect = info && potionEffect(info.name);
+        if (!info || !effect) return skillSystem.itemOption(slot, "Drink");
+        if (drinkCooldown > 0 || combat.combatant.dead) return true;
+        const problem = applyPotion(effect, {
+            skills,
+            combatant: combat.combatant,
+            antifire: combat.antifire,
+            stamina: player.stamina,
+        });
+        if (problem) {
+            ui.showMessage(problem);
+            return true;
+        }
+        drinkCooldown = tuning.drinkDelay;
+        skillSystem.itemOption(slot, "Drink");
+        skillsChanged();
+        return true;
+    };
     const spellbookPanel = new SpellbookPanel(document.getElementById("tab-spellbook")!, spellbook, skills, (spell) =>
         ui.showMessage(`Spell equipped: ${spell.name}`),
     );
@@ -933,18 +1017,9 @@ async function main(): Promise<void> {
         items,
         itemDb,
         itemIcons,
-        { skills: skillsPanel, spellbook: spellbookPanel },
+        { skills: skillsPanel, prayer: prayerPanel, spellbook: spellbookPanel },
         {
-            eat: (slot) => {
-                if (eatCooldown > 0 || combat.combatant.dead) {
-                    return;
-                }
-                const message = items.eat(slot, combat.combatant);
-                if (message) {
-                    eatCooldown = tuning.eatDelay;
-                    ui.showMessage(message);
-                }
-            },
+            eat: (slot) => eat(slot),
             drop: (stack) =>
                 groundItems.add(stack, Math.floor(player.x), Math.floor(player.y), player.plane, {
                     despawnIn: tuning.groundItemDespawn,
@@ -952,7 +1027,7 @@ async function main(): Promise<void> {
             message: (text) => ui.showMessage(text),
             // If the mouse could not be taken back, the "Click to play" panel shows again.
             closed: panelClosed,
-            action: (slot, action) => skillSystem.itemOption(slot, action),
+            action: (slot, action) => (/^drink$/i.test(action) ? drink(slot) : skillSystem.itemOption(slot, action)),
             use: (slot) => {
                 const stack = items.inventory.slots[slot];
                 const name = stack ? itemDb.get(stack.id)?.name : undefined;
@@ -983,6 +1058,14 @@ async function main(): Promise<void> {
         if (event.code === "Tab") {
             event.preventDefault();
             sidePanel.toggle("inventory");
+        } else if (event.code === "KeyP") {
+            sidePanel.toggle("prayer");
+        } else if (PRAYER_KEYS[event.code]) {
+            // 1-3 protection prayers, 4 quick prayers: in a fight there is no time to open the tab.
+            const id = PRAYER_KEYS[event.code];
+            if (id === "quick") combat.prayers.toggleQuickPrayers();
+            else if (combat.prayers.toggle(id)) ui.showMessage(prayerById(id).name);
+            prayerPanel.refresh();
         } else if (event.code === "KeyK") {
             sidePanel.toggle("skills");
         } else if (event.code === "KeyB") {
@@ -1021,6 +1104,15 @@ async function main(): Promise<void> {
                     skillsChanged();
                 },
                 tp: (x: number, y: number, plane = 0) => player.teleport(x + 0.5, y + 0.5, plane),
+                /** Keyboard and mouse state: e2e tests press keys through it (input.locked, down, pressed). */
+                input,
+                /** The marked tiles of the boss fights (lightning, bashes, rubble, traps), for e2e bots. */
+                groundStrikes,
+                fallingBricks,
+                bearTraps,
+                /** game.eat(slot) and game.drink(slot): as the inventory options do. */
+                eat,
+                drink,
             },
         });
     }
@@ -1115,6 +1207,7 @@ async function main(): Promise<void> {
         const swinging = armed && !gearOnly && !(workAimed && !attacking);
         cameraRig.zoomBy(input.consumeWheel());
         eatCooldown = Math.max(0, eatCooldown - dt);
+        drinkCooldown = Math.max(0, drinkCooldown - dt);
         const wieldProblem = items.cycleWeapon(armed && input.wasPressed("KeyQ") ? 1 : 0);
         if (wieldProblem) {
             ui.showMessage(wieldProblem);
@@ -1135,6 +1228,7 @@ async function main(): Promise<void> {
         if (combat.combatant.dead) {
             if (deadFor === 0) {
                 ui.showMessage("You died.");
+                retribution();
             }
             deadFor += dt;
             if (deadFor >= tuning.deathFade) {
@@ -1144,7 +1238,8 @@ async function main(): Promise<void> {
                 bearTraps.clear();
                 groundStrikes.clear();
                 combat.disarmedFor = 0;
-                combat.combatant.reset();
+                combat.resetAfterDeath();
+                skillsChanged();
                 player.stamina.value = player.stamina.max;
                 player.teleport(spawn.x + 0.5, spawn.y + 0.5, spawn.plane);
             }
@@ -1169,6 +1264,7 @@ async function main(): Promise<void> {
             stealth: player.crouching,
             presence: presenceFor({ ...player, speed: player.speed }),
             sincePlayerAttack: combat.sinceAttack,
+            protecting: combat.prayers.protecting,
             strike,
             attackStarted,
             killed,
@@ -1218,6 +1314,7 @@ async function main(): Promise<void> {
                     direct: true,
                     ...(p.attacker ? { attacker: p.attacker } : {}),
                     ...(p.breath ? { breath: p.breath } : {}),
+                    ...(p.throughPrayer ? { throughPrayer: p.throughPrayer } : {}),
                     rate: p.rate,
                     share: p.share,
                 },
@@ -1359,8 +1456,11 @@ async function main(): Promise<void> {
             shieldActive: combat.shieldActive,
             healthText: `${Math.ceil(combat.combatant.health)} / ${combat.combatant.maxHealth}`,
             poisoned: combat.combatant.poison.active,
+            prayer: skills.level("prayer") > 0 ? skills.current("prayer") / skills.level("prayer") : 0,
+            prayerText: `Prayer ${skills.current("prayer")} / ${skills.level("prayer")}${combat.prayers.protecting ? ` · ${PROTECT_NAMES[combat.prayers.protecting]}` : ""}`,
+            praying: combat.prayers.active.length > 0,
             styleName: `Style: ${combat.style.name}`,
-            spellName: `Spell: ${spellbook.equipped.name}${spellbook.castable(skills.current("magic")) ? "" : " (locked)"}`,
+            spellName: `Spell: ${combat.activeSpell?.name ?? `${spellbook.equipped.name} (locked)`}`,
             weaponName:
                 combat.weapon.family === "bow"
                     ? `${combat.weapon.name} (${combat.bow.arrows})`
@@ -1421,7 +1521,7 @@ async function main(): Promise<void> {
         }
         hitsplats.update(dt);
         // Drained levels come back one a minute.
-        if (skills.update(dt)) {
+        if (skills.update(dt, { rapidRestore: combat.prayers.isOn("rapidRestore"), preserve: combat.prayers.isOn("preserve") })) {
             skillsChanged();
         }
         spellEffects.update(dt);

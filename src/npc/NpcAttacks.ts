@@ -52,6 +52,11 @@ export type NpcAttack = {
     knockBack?: KnockBack;
     /** Least damage a successful hit deals (Callisto's swipe, see Callisto.ts). */
     minHit?: number;
+    /**
+     * What still gets through the matching protection prayer (IncomingStrike.throughPrayer): half of
+     * Callisto's swipe and Obor's throw, 0 to 1 of Scurrius's rats' bites. Absent: the prayer blocks it all.
+     */
+    throughPrayer?: { share?: number; max?: number };
 };
 
 const attack = (

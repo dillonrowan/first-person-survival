@@ -188,8 +188,9 @@ revenants, the Suqah, metal dragons' ranged attack); the wiki describes no separ
 - Combat stats: the cache's NPC definitions carry the combat levels in opcodes 74-79 (attack,
   defence, strength, hitpoints, ranged, magic), and the NPC `params` carry some bonuses with the same
   ids as item bonuses (5-8 defence; the attack bonus and often the ranged defence are missing). The
-  exporter fills the gaps from the wiki's `infobox_monster` bucket (`npm run fetch-wiki-attacks`)
-  and writes them as `NpcAppearanceInfo.combat`, with drop tables (the wiki's `dropsline` bucket)
+  exporter fills the gaps from the wiki's `infobox_monster` bucket (`npm run fetch-wiki-attacks`),
+  adds its monster attributes (`attribute`: dragon, demon, undead, rat... for weapon passives), and
+  writes them as `NpcAppearanceInfo.combat`, with drop tables (the wiki's `dropsline` bucket)
   as `drops`. A page with several versions of its table (members and free-to-play, a monster's
   areas) keeps one: the members one, else the one named for the NPC level, else the first, beside
   the rows every version shares. Keys, clue scrolls and the like are tertiary rows that roll on
@@ -197,7 +198,8 @@ revenants, the Suqah, metal dragons' ranged attack); the wiki describes no separ
 - Items: item definitions carry the examine text (opcode 3), the stackable flag (11), the inventory
   icon camera (4-8 and 95) and scale (110-112), and the equipment bonuses, attack speed (param 14)
   and skill requirements (params 434-437) as params: 0-4 attack, 5-9 defence, 10 melee strength,
-  12 ranged strength on ammunition, 189 on weapons, 299 magic damage in tenths of a percent.
+  11 prayer, 12 ranged strength on ammunition, 189 on weapons, 299 magic damage in tenths of a
+  percent. A skill requirement code 5 is Prayer.
   `npm run export-items` writes each inventory model like an NPC model plus `items.json`; the game
   renders the icons itself with the OSRS sprite camera.
 - Wandering is client-side only and uses a simplified size-N footprint rule.

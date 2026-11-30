@@ -31,9 +31,11 @@ import { VETION_GFX } from "./NpcSpells";
  * The wiki gives no timings beyond the cache's; the values marked [design] are this game's. His
  * second form's max hit is listed as 44 like the first (the infobox's unlabelled 65 is not used).
  *
+ * Protect from Melee blocks the hounds' bites (they are ordinary melee attacks). His lightning and
+ * shield bash hit tiles, not the player, so no prayer stops them: they are dodged.
+ *
  * Deferred until the game has them:
  * - Multiplayer: one bolt per player in the chamber (up to seven), and fewer hounds for groups.
- * - Protection prayers: Protect from Melee against the hounds' bites.
  */
 
 /** His sequences (NPC_VETION_*), first form and second, baked as extra clips (npc-attack-overrides extraSeqs). */

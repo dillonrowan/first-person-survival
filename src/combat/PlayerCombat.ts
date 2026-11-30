@@ -1,7 +1,7 @@
 import type { Body, BodySource } from "../physics/Bodies";
 import type { FlagsAt } from "../physics/TileColliders";
 import { Combatant } from "./Combatant";
-import { DamageResult, applyDamage, applyHit, hitboxMultiplier, parryChance } from "./Damage";
+import { DamageResult, applyDamage, applyHit, hitboxMultiplier, osrsHitboxMultiplier, parryChance } from "./Damage";
 import { SolidSource, pushDirection, raySign, traceRay, traceSolid } from "./SwingRay";
 import { rayFor, timelineFor } from "./moves";
 import { KickController, traceKick } from "./Kick";
@@ -12,7 +12,7 @@ import { WEAPONS, WeaponDef } from "./weapons";
 import type { AttackStyle, KnockBack } from "../npc/AttackStyle";
 import { HIT_CLIP_IMPACT } from "../npc/HitClips";
 import { applyDrain } from "../npc/NpcHitEffects";
-import { BREATH_EFFECT_CHANCE, type DragonBreath, SHOCK_DRAIN } from "../npc/NpcSpells";
+import { BREATH_EFFECT_CHANCE, type DragonBreath, SHOCK_DRAIN, breathMax, dragonfireMax } from "../npc/NpcSpells";
 import type { ShieldDef } from "./Shields";
 import { SHIELDS } from "./Shields";
 import type { DefenceType, NpcCombatStats } from "../world/NpcFormat";
@@ -36,6 +36,10 @@ import {
     stochasticRound,
 } from "./Osrs";
 import { LevelUp, PlayerSkills } from "./Skills";
+import { PlayerPrayers, type ProtectedStyle } from "./Prayers";
+import { NO_PLAN, type PassiveTarget, firesOwnArrows, hitPlan, inWilderness, poweredStaff, rollHit, runeSaveChance } from "./Passives";
+import { sumBonuses } from "./Equipment";
+import { Antifire } from "../items/Potions";
 import { SPELL_TICKS, SpellDef, Spellbook } from "./Spells";
 import type { XpLedger } from "./XpLedger";
 import { NPC_POISON_CHANCE, WEAPON_POISON_CHANCE, weaponPoisonSeverity } from "./Poison";
@@ -71,6 +75,8 @@ export interface CombatTarget {
     readonly xpLedger?: XpLedger;
     /** True if the target can parry a melee blow now (a standing humanoid NPC). */
     readonly canParry?: boolean;
+    /** An NPC's name and size (tiles along a side), for weapon passives. */
+    readonly appearance?: { readonly name: string; readonly size: number };
     /**
      * A hit driving the target along (dirX, dirY). `hitPow` is the move's HitPow: physics props
      * scale their push by it (spec 19), NPCs their shove and how far a killing blow throws them.
@@ -142,6 +148,8 @@ export type StrikeReport = {
     style: AttackStyle;
     /** A shield cut the damage (dragonfire against an anti-dragon shield). */
     shielded: boolean;
+    /** The matching protection prayer was on: it stopped the blow, or all but what gets through it. */
+    prayed?: boolean;
     /** The strike was rolled and missed: 0 damage, but the player still flinches. */
     missed: boolean;
     /** The strike poisoned the player. */
@@ -190,7 +198,23 @@ export type IncomingStrike = {
     damage?: number;
     /** One of a dragon's breaths: its own max hits, and an effect its successful hit may bring. */
     breath?: DragonBreath;
+    /**
+     * The protection prayer that guards against it, when not its style's own (Callisto's knockback
+     * orb: Protect from Magic), or "none" for an attack no prayer stops.
+     */
+    protectedBy?: ProtectedStyle | "none";
+    /**
+     * What still gets through the protection prayer: `share` of the rolled damage (0 when absent, so
+     * the prayer blocks it all), at most `max`. Callisto's swipe: half [wiki: "reduces the damage by
+     * ~50%"]; Obor's throw: half; Scurrius's rats: 0 to 1.
+     */
+    throughPrayer?: { share?: number; max?: number };
 };
+
+/** The protection prayer that guards against an NPC attack style by default. */
+export function protectionFor(style: AttackStyle): ProtectedStyle | "none" {
+    return style === "melee" ? "melee" : style === "ranged" ? "ranged" : style === "magic" ? "magic" : "none";
+}
 
 /**
  * The player's side of melee: owns the weapon and melee controller, sweeps swings against NPCs
@@ -280,7 +304,13 @@ export class PlayerCombat {
     ) {
         this.combatant = new Combatant(skills.level("hitpoints"));
         this.melee = new MeleeController(WEAPONS[0]);
+        this.prayers = new PlayerPrayers(skills);
     }
+
+    /** The prayer book: what is switched on, and the drain on the prayer points. The game replaces it with one that saves its quick prayers. */
+    prayers: PlayerPrayers;
+    /** Dragonfire protection from an antifire potion. */
+    readonly antifire = new Antifire();
 
     /** The attack styles of the weapon held, and the one in use. */
     get styles(): readonly CombatStyleDef[] {
@@ -313,18 +343,54 @@ export class PlayerCombat {
         this.combatant.maxHealth = max;
     }
 
-    /** One health per minute [OSRS]. */
+    /**
+     * One health per minute, twice as often with Rapid Heal [OSRS]; health boosted above the maximum
+     * (a Saradomin brew) falls back by one a minute instead.
+     */
     private regen(dt: number): void {
         const c = this.combatant;
-        if (c.dead || c.health >= c.maxHealth) {
+        if (c.dead || c.health === c.maxHealth) {
             this.regenTimer = 0;
             return;
         }
+        const over = c.health > c.maxHealth;
+        const interval = over || !this.prayers.isOn("rapidHeal") ? tuning.playerRegenInterval : tuning.playerRegenInterval / 2;
         this.regenTimer += dt;
-        if (this.regenTimer >= tuning.playerRegenInterval) {
-            this.regenTimer -= tuning.playerRegenInterval;
-            c.health = Math.min(c.maxHealth, c.health + 1);
+        if (this.regenTimer >= interval) {
+            this.regenTimer -= interval;
+            c.health = over ? c.health - 1 : Math.min(c.maxHealth, c.health + 1);
         }
+    }
+
+    /**
+     * Redemption: falling below a tenth of the maximum health (alive) heals a quarter of the Prayer
+     * level and uses up every prayer point [wiki]. Returns the health it gave.
+     */
+    private redeem(): number {
+        const c = this.combatant;
+        if (!this.prayers.isOn("redemption") || c.dead || c.health >= c.maxHealth / 10) return 0;
+        const heal = Math.floor(this.skills.level("prayer") / 4);
+        c.health = Math.min(c.maxHealth, c.health + heal);
+        this.skills.drain("prayer", this.skills.current("prayer"));
+        this.prayers.deactivateAll();
+        this.onRedemption?.(heal);
+        return heal;
+    }
+
+    /** Redemption healed the player. */
+    onRedemption?: (heal: number) => void;
+
+    /**
+     * Back from death: full health, prayers off and prayer points full, every boost and drain gone,
+     * no poison or antifire [wiki: Death].
+     */
+    resetAfterDeath(): void {
+        this.prayers.deactivateAll();
+        this.prayers.resetCounter();
+        this.skills.resetTemporary();
+        this.antifire.clear();
+        this.combatant.reset();
+        this.combatant.poison.immuneFor = 0;
     }
 
     /**
@@ -334,16 +400,34 @@ export class PlayerCombat {
      */
     private snapshot(kind: "melee" | "ranged" | "magic", spell?: SpellDef): PlayerAttack {
         const style = kind === "magic" ? MAGIC_STYLE : this.style;
-        const bonuses = this.equipmentBonuses;
-        const ticks = kind === "magic" ? SPELL_TICKS : this.gear.weaponSpeedTicks() - (this.style.rapid ? 1 : 0);
+        const weaponName = this.gear.weaponName();
+        const staff = kind === "magic" ? poweredStaff(weaponName) : undefined;
+        let bonuses = this.equipmentBonuses;
+        if (kind === "ranged" && firesOwnArrows(weaponName)) {
+            // A crystal bow makes its own arrows: whatever is in the ammo slot adds nothing.
+            const ammo = this.gear.ammoBonuses();
+            bonuses = sumBonuses(bonuses, Object.fromEntries(Object.entries(ammo).map(([k, v]) => [k, -v])) as typeof ammo);
+        }
+        if (staff && /tumeken's shadow$/i.test(weaponName ?? "")) {
+            // Tumeken's shadow triples the magic accuracy and damage of the gear, damage at most 100% [wiki].
+            bonuses = { ...bonuses, magic: bonuses.magic * 3, magicDamage: Math.min(100, bonuses.magicDamage * 3) };
+        }
+        const prayer = this.prayers.boosts;
+        // A powered staff attacks at its own speed; spellbook spells take 5 ticks.
+        const ticks =
+            kind === "magic"
+                ? staff
+                    ? this.gear.weaponSpeedTicks()
+                    : SPELL_TICKS
+                : this.gear.weaponSpeedTicks() - (this.style.rapid ? 1 : 0);
         const rate = attackRate(this.time - this.lastAttackAt, ticks * TICK_SECONDS);
         this.lastAttackAt = this.time;
         const rolls =
             kind === "melee"
-                ? playerMeleeAttack(this.skills.current("melee"), style, bonuses)
+                ? playerMeleeAttack(this.skills.attackLevel(), this.skills.strengthLevel(), style, bonuses, prayer)
                 : kind === "ranged"
-                  ? playerRangedAttack(this.skills.current("ranged"), style, bonuses, this.weapon.family === "crossbow")
-                  : playerMagicAttack(this.skills.current("magic"), bonuses, spell ?? this.spellbook.equipped);
+                  ? playerRangedAttack(this.skills.current("ranged"), style, bonuses, this.weapon.family === "crossbow", prayer)
+                  : playerMagicAttack(this.skills.current("magic"), bonuses, spell ?? this.spellbook.equipped, prayer);
         const poisonSeverity =
             kind === "melee"
                 ? weaponPoisonSeverity(this.gear.weaponName(), "melee")
@@ -355,6 +439,16 @@ export class PlayerCombat {
             ...rolls,
             rate,
             style,
+            passive: {
+                kind,
+                weapon: weaponName,
+                worn: this.gear.wornNames(),
+                ammo: this.gear.ammoName(),
+                meleeType: kind === "melee" ? (rolls.defenceType as "stab" | "slash" | "crush") : undefined,
+                inWilderness: inWilderness(this.where.x, this.where.y),
+                rangedLevel: this.skills.current("ranged"),
+                builtInSpell: !!staff,
+            },
             ...(spell ? { spellXp: spell.xp } : {}),
             ...(poisonSeverity > 0
                 ? { poisonSeverity, poisonChance: kind === "melee" ? WEAPON_POISON_CHANCE.melee : WEAPON_POISON_CHANCE.ranged }
@@ -370,8 +464,26 @@ export class PlayerCombat {
      */
     private resolveOsrsHit(target: CombatTarget, attack: PlayerAttack, extra: number, hit: HitEvent): DamageResult {
         const stats = target.combatStats!;
-        const success = this.random() < hitChance(attack.attackRoll, npcDefenceRoll(stats, attack.defenceType));
-        const base = success ? Math.max(1, Math.floor(this.random() * (attack.maxHit + 1))) : 0;
+        const victim: PassiveTarget = {
+            name: target.appearance?.name ?? "",
+            size: target.appearance?.size ?? 1,
+            attributes: stats.attributes ?? [],
+            magic: stats.magic,
+            magicAttack: stats.magicAttack,
+            health: target.combatant.health,
+        };
+        const plan = attack.passive ? hitPlan(attack.passive, victim) : NO_PLAN;
+        const rolled = rollHit(
+            plan,
+            attack.attackRoll,
+            npcDefenceRoll(stats, attack.defenceType),
+            attack.maxHit,
+            victim,
+            attack.passive?.rangedLevel ?? 0,
+            this.random,
+        );
+        const success = rolled.success;
+        const base = rolled.damage;
         const multiplier = clamp(attack.rate * extra, 0, tuning.osrsMaxDamageMultiplier);
         const taken = this.damageTaken?.(target) ?? 1;
         const amount = success && taken > 0 ? stochasticRound(base * multiplier * taken, this.random) : 0;
@@ -380,8 +492,16 @@ export class PlayerCombat {
             minReaction: "flinch",
             missed: !success,
         });
-        if (success && base === attack.maxHit && amount > 0) {
+        if (success && rolled.maxHit && amount > 0) {
             result.maxHit = true;
+        }
+        // What the passives give back or take: life leech and onyx bolts heal, ruby bolts cost health.
+        const own = this.combatant;
+        if (rolled.heal > 0 && amount > 0) own.health = Math.min(own.maxHealth, own.health + Math.round(rolled.heal * (amount / Math.max(1, base))));
+        if (rolled.selfDamageShare > 0) own.health = Math.max(1, own.health - Math.floor(own.health * rolled.selfDamageShare));
+        if (rolled.bolt) result.bolt = rolled.bolt;
+        if (rolled.poison > 0 && amount > 0 && !stats.poisonImmune && !target.combatant.dead && target.combatant.poison.apply(rolled.poison)) {
+            result.poisoned = true;
         }
         // Weapon poison: only a successful hit that deals damage, and not on immune monsters.
         if (
@@ -425,7 +545,7 @@ export class PlayerCombat {
             melee &&
             !!target.canParry &&
             !target.combatant.incapacitated &&
-            this.random() < parryChance(this.skills.current("melee"), stats.defence, flurry);
+            this.random() < parryChance(this.skills.attackLevel(), stats.defence, flurry);
         return parry ? "parry" : "guard";
     }
 
@@ -451,7 +571,7 @@ export class PlayerCombat {
         ) {
             return;
         }
-        const spell = this.spellbook.castable(this.skills.current("magic"));
+        const spell = this.activeSpell;
         if (!spell) {
             this.onCastFailed?.("You need a higher Magic level to cast that spell.");
             return;
@@ -460,7 +580,9 @@ export class PlayerCombat {
             this.onCastFailed?.("You do not have enough runes to cast this spell.");
             return;
         }
-        this.gear.useRunes(spell.runes);
+        // The staff of the dead and the kodai wand sometimes keep the runes [wiki].
+        const save = runeSaveChance(this.gear.weaponName());
+        if (spell.runes.length > 0 && !(save > 0 && this.random() < save)) this.gear.useRunes(spell.runes);
         this.melee.cancel();
         this.bow.cancel();
         const cast = launchArrow(
@@ -470,12 +592,30 @@ export class PlayerCombat {
             { speed: tuning.spellSpeed, gravity: 0 },
         );
         cast.spell = { color: spell.color, id: spell.id };
+        this.where.x = player.x;
+        this.where.y = player.y;
         cast.attack = this.snapshot("magic", spell);
         this.arrows.push(cast);
         this.castCooldown = tuning.spellCastCooldown;
         this.sinceAttack = 0;
         this.onCast?.(spell);
     }
+
+    /**
+     * The spell a cast uses: a powered staff's own (its max hit from the Magic level in use, no runes;
+     * the staff's wield requirement is its level requirement), else the spellbook's if the level allows.
+     */
+    get activeSpell(): SpellDef | undefined {
+        const staff = poweredStaff(this.gear.weaponName());
+        if (staff) {
+            const maxHit = Math.max(1, staff.maxHit(this.skills.current("magic")));
+            return { id: staff.id, name: staff.name, level: 1, maxHit, xp: 0, color: staff.color, runes: [] };
+        }
+        return this.spellbook.castable(this.skills.current("magic"));
+    }
+
+    /** Where the player stood at the last update (the Wilderness weapons check it). */
+    private readonly where = { x: 0, y: 0 };
 
     /** The weapon arrows and bolts hit with: the held bow or crossbow, else the plain bow. */
     private get bowWeapon(): WeaponDef {
@@ -571,6 +711,7 @@ export class PlayerCombat {
                 this.equipmentBonuses,
                 defenceType,
                 this.style.defence,
+                this.prayers.boosts,
             ),
         );
         // A set damage is not rolled: it always lands.
@@ -583,16 +724,30 @@ export class PlayerCombat {
         }
         const shielded = strike.style === "dragonfire" && this.shieldActive;
         const breath = strike.breath;
-        let max = Math.ceil((breath ? (shielded ? breath.shieldedMax : breath.max) : npcMaxHit(npc, strike.style)) * (strike.share ?? 1));
-        if (shielded && !breath) {
-            max = Math.floor(max * this.shield!.dragonfireFactor);
+        // Ordinary dragonfire always burns: winning the roll only lowers the max hit ("You manage to
+        // resist some of the dragon fire!"). A breath (the King Black Dragon's) is a hit or a miss.
+        const plainDragonfire = strike.style === "dragonfire" && !breath;
+        let max: number;
+        if (strike.style === "dragonfire") {
+            const protection = { shield: this.shieldActive, prayer: this.prayers.protecting === "magic", antifire: this.antifire.active };
+            max = breath ? breathMax(breath, protection) : (dragonfireMax(protection, success) * npcMaxHit(npc, "dragonfire")) / 50;
+        } else {
+            max = npcMaxHit(npc, strike.style);
         }
+        max = Math.ceil(max * (strike.share ?? 1));
         const min = Math.min(max, Math.ceil((strike.minHit ?? 0) * (strike.share ?? 1)));
         let damage = fixed ?? 0;
-        if (fixed === undefined && success) {
+        if (fixed === undefined && (success || plainDragonfire) && max > 0) {
             const base = min + Math.floor(this.random() * (max - min + 1));
             // A min hit holds however soon the attack came.
             damage = Math.max(min, stochasticRound(base * clamp(strike.rate ?? 1, 0, 1), this.random));
+        }
+        // The matching protection prayer stops the blow, or all but what gets through it.
+        const guard = strike.protectedBy ?? protectionFor(strike.style);
+        const prayed = guard !== "none" && this.prayers.protecting === guard;
+        const blocked = prayed && !(strike.throughPrayer?.share ?? 0);
+        if (prayed) {
+            damage = Math.min(strike.throughPrayer?.max ?? Infinity, Math.floor(damage * (strike.throughPrayer?.share ?? 0)));
         }
         if (guarded) {
             // The weapon takes the blow, but one that would have landed still gets some through.
@@ -603,18 +758,22 @@ export class PlayerCombat {
             return report;
         }
         this.combatant.hurt(damage, "flinch");
+        this.redeem();
         // A poisonous monster can poison with any strike that reaches the player, hit or miss [wiki];
-        // breath does not poison.
+        // breath does not poison, nor a blow the prayer stopped.
         const severity = npc.poisonSeverity ?? 0;
         let poisoned =
             severity > 0 &&
+            !blocked &&
             (strike.style === "melee" || strike.style === "ranged" || strike.style === "magic") &&
             this.random() < NPC_POISON_CHANCE &&
             this.combatant.poison.apply(severity);
-        // A special breath's effect: half its successful hits, one in eight behind a shield [wiki].
+        // A special breath's effect: half its successful hits, one in eight behind a shield or Protect
+        // from Magic ("protection that reduces the damage, such as shields or the prayer") [wiki].
         let breathEffect: StrikeReport["breathEffect"];
         const effect = breath?.effect;
-        if (effect && success && this.random() < (shielded ? BREATH_EFFECT_CHANCE.shielded : BREATH_EFFECT_CHANCE.unprotected)) {
+        const breathGuarded = shielded || this.prayers.protecting === "magic";
+        if (effect && success && this.random() < (breathGuarded ? BREATH_EFFECT_CHANCE.shielded : BREATH_EFFECT_CHANCE.unprotected)) {
             if (effect === "poison") {
                 // Toxic breath poisons "starting at 8" [wiki]: the dragon's poison severity.
                 if (this.combatant.poison.apply(severity > 0 ? severity : TOXIC_BREATH_SEVERITY)) {
@@ -637,7 +796,8 @@ export class PlayerCombat {
             player.applyImpulse((dx / d) * push, (dy / d) * push);
         }
         let knocked: StrikeReport["knocked"];
-        const knockBack = strike.knockBack;
+        // A blow the prayer stopped throws no one (Protect from Magic "negates" Callisto's knockback [wiki]).
+        const knockBack = blocked ? undefined : strike.knockBack;
         if (knockBack && !this.combatant.dead && this.random() < knockBack.chance) {
             knocked = this.random() < knockBack.downChance ? "down" : "back";
             // Thrown up and away: a short hop that carries the knock back's tiles unless a wall stops it.
@@ -659,7 +819,8 @@ export class PlayerCombat {
             punch: tuning.punch,
             style: strike.style,
             shielded,
-            missed: !success,
+            missed: !success && !plainDragonfire,
+            ...(prayed ? { prayed: true } : {}),
             ...(poisoned ? { poisoned: true } : {}),
             ...(strike.spell ? { spell: strike.spell } : {}),
             ...(knocked ? { knocked } : {}),
@@ -697,6 +858,14 @@ export class PlayerCombat {
             input = { ...input, attackDown: false, attackPressed: false, kickPressed: false, castPressed: false };
         }
         this.regen(dt);
+        this.antifire.update(dt);
+        if (this.combatant.dead) {
+            this.prayers.deactivateAll();
+        } else {
+            this.prayers.update(dt);
+            // Damage from the world (rubble, traps, lightning) lands outside receiveStrike.
+            this.redeem();
+        }
         if (this.parryStunIn >= 0) {
             this.parryStunIn -= dt;
             if (this.parryStunIn < 0 && !this.combatant.dead && this.guardsAgainst(player, this.parriedBy.x, this.parriedBy.y)) {
@@ -710,8 +879,11 @@ export class PlayerCombat {
                 this.onStunned?.();
             }
         }
-        // Arrows and bolts come from the ammo slot.
-        this.bow.arrows = this.gear.ammoCount("arrow");
+        this.where.x = player.x;
+        this.where.y = player.y;
+        // Arrows and bolts come from the ammo slot; a crystal bow makes its own.
+        const ownArrows = firesOwnArrows(this.gear.weaponName());
+        this.bow.arrows = ownArrows ? tuning.arrowsMax : this.gear.ammoCount("arrow");
         this.crossbow.bolts = this.gear.ammoCount("bolt");
         const reports: HitReport[] = [];
         if (this.combatant.dead) {
@@ -786,7 +958,7 @@ export class PlayerCombat {
                     this.bow.profile,
                 );
                 shot.attack = this.snapshot("ranged");
-                this.gear.useAmmo();
+                if (!ownArrows) this.gear.useAmmo();
                 this.arrows.push(shot);
             }
             return reports;
@@ -873,9 +1045,9 @@ export class PlayerCombat {
                         ? this.resolveOsrsHit(
                               target,
                               this.swingAttack,
-                              clamp(hit.hitPow / tuning.osrsQuickHitPow, 0.5, 2) *
-                                  hitboxMultiplier(arcHit.height) *
-                                  (target.inCombat ? 1 : tuning.unawareMultiplier),
+                              tuning.osrsMoveFactor[move.kind] *
+                                  osrsHitboxMultiplier(arcHit.height) *
+                                  (target.inCombat ? 1 : tuning.osrsUnawareMultiplier),
                               hit,
                           )
                         : applyHit(
@@ -948,7 +1120,7 @@ export class PlayerCombat {
                     ? this.resolveOsrsHit(
                           target,
                           attack,
-                          hitboxMultiplier(height) * (target.inCombat ? 1 : tuning.unawareMultiplier),
+                          osrsHitboxMultiplier(height) * (target.inCombat ? 1 : tuning.osrsUnawareMultiplier),
                           ARROW_HIT,
                       )
                     : applyHit(

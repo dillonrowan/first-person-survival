@@ -31,6 +31,12 @@ export function hitboxMultiplier(height: number): number {
     return 1.25; // legs
 }
 
+/** The OSRS hit's zone factor (tuning.osrsHitbox), on the same height bands as hitboxMultiplier. [design] */
+export function osrsHitboxMultiplier(height: number): number {
+    const z = tuning.osrsHitbox;
+    return height >= 0.85 ? z.head : height >= 0.6 ? z.chest : height >= 0.45 ? z.stomach : z.legs;
+}
+
 export type DamageResult = {
     amount: number;
     reaction: Reaction;
@@ -45,6 +51,8 @@ export type DamageResult = {
     maxHit?: boolean;
     /** The hit poisoned the target. */
     poisoned?: boolean;
+    /** An enchanted bolt's effect went off (Passives.ts BoltName). */
+    bolt?: string;
     /** The target took the blow, which did nothing, on its guard or parried it (shoving back). */
     defence?: "guard" | "parry";
 };

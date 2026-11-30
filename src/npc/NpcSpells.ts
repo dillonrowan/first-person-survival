@@ -85,7 +85,62 @@ export const BREATH_EFFECT_CHANCE = { unprotected: 1 / 2, shielded: 1 / 8 } as c
 /** Icy breath "freezes the player for 10 ticks (6 seconds)" [wiki]. */
 export const FREEZE_SECONDS = 10 * 0.6;
 /** Shocking breath "drains two levels off of all the player's stats" [wiki]: the drainable ones here. */
-export const SHOCK_DRAIN: Drain = { skills: ["melee", "defence", "ranged", "magic"], flat: 2 };
+export const SHOCK_DRAIN: Drain = { skills: ["melee", "defence", "ranged", "magic", "prayer"], flat: 2 };
+
+/** The layers of dragonfire protection the player has up. */
+export type DragonfireProtection = {
+    shield: boolean;
+    /** Protect from Magic. */
+    prayer: boolean;
+    antifire: "regular" | "super" | undefined;
+};
+
+/** Table index: shield, prayer, antifire (none, regular, super). */
+const protectionKey = (p: DragonfireProtection) =>
+    `${p.shield ? "S" : "-"}${p.prayer ? "P" : "-"}${p.antifire === "super" ? "X" : p.antifire === "regular" ? "A" : "-"}`;
+
+/**
+ * Max hits of the King Black Dragon's breaths for every mix of protection: [fiery, toxic/icy/shocking]
+ * [wiki: Dragonfire, "Damage reduction" table].
+ */
+const KBD_BREATH_MAX: Record<string, [number, number]> = {
+    "---": [65, 50],
+    "S--": [15, 10],
+    "-P-": [20, 15],
+    "SP-": [15, 10],
+    "--A": [50, 50],
+    "--X": [0, 50],
+    "S-A": [0, 10],
+    "S-X": [0, 10],
+    "-PA": [5, 15],
+    "-PX": [0, 15],
+    "SPA": [0, 10],
+    "SPX": [0, 10],
+};
+
+/**
+ * Max hits of ordinary (chromatic) dragonfire: [the dragon won the accuracy roll, the player did]
+ * ("You manage to resist some of the dragon fire!") [wiki: Dragonfire, Chromatic column].
+ */
+const CHROMATIC_MAX: Record<string, [number, number]> = {
+    "---": [50, 30],
+    "S--": [5, 5],
+    "-P-": [10, 10],
+    "SP-": [5, 5],
+    "--A": [35, 15],
+};
+
+/** The max hit of one of the King Black Dragon's breaths with the protection up. */
+export function breathMax(breath: Pick<DragonBreath, "name">, p: DragonfireProtection): number {
+    const row = KBD_BREATH_MAX[protectionKey(p)];
+    return breath.name === "fiery" ? row[0] : row[1];
+}
+
+/** The max hit of ordinary dragonfire with the protection up; any other mix of layers blocks it all. */
+export function dragonfireMax(p: DragonfireProtection, dragonWonRoll: boolean): number {
+    const row = CHROMATIC_MAX[protectionKey(p)];
+    return row ? row[dragonWonRoll ? 0 : 1] : 0;
+}
 
 export type NpcEffects = {
     /** One picked at random per magic attack. */

@@ -60,6 +60,8 @@ export type SkillsDeps = {
     ground: GroundItems;
     npcs: () => Npc[];
     hurt(amount: number): void;
+    /** Prayer points back to full (an altar); false when they already were. */
+    rechargePrayer(): boolean;
     /** A game message for the log. */
     log(text: string): void;
     /** Centre-screen message (also logged). */
@@ -158,6 +160,7 @@ export async function createSkills(deps: SkillsDeps) {
         animate: (instance, clip, linger) => reactions.play(instance, clip, deps.player.x, deps.player.y, linger),
         player: deps.player,
         hurt: deps.hurt,
+        rechargePrayer: deps.rechargePrayer,
         log: deps.log,
         npcsNear: (plane, x, y, r) =>
             deps.npcs().filter((n) => !n.gone && !n.combatant.dead && n.plane === plane && Math.hypot(n.body.x - x, n.body.y - y) <= r),

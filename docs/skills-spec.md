@@ -9,7 +9,8 @@ game's own choices; everything else follows OSRS.
 
 Woodcutting, Mining, Fishing, Cooking, Smithing, Crafting, Fletching, Herblore, Runecraft,
 Thieving, Hunter, Farming and Slayer. Not built: Agility, Firemaking (logs still burn, see Fires),
-Construction, Prayer (bones can be banked, not buried) and Sailing.
+Construction and Sailing. Prayer is a combat skill here (bones are buried for its XP; see
+docs/combat-movement-spec.md 5).
 
 ## Data sources
 

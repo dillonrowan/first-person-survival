@@ -50,6 +50,8 @@ export type WikiAttackRow = {
     speedTicks?: number;
     styles: { style: AttackStyle; raw: string; maxHit?: number }[];
     stats?: WikiMonsterStats;
+    /** Monster attributes ("dragon", "demon", "undead", "rat"...), for weapon passives. */
+    attributes?: string[];
 };
 
 /** Bucket field of each WikiMonsterStats entry. */
@@ -151,6 +153,9 @@ export function rowToEntry(row: BucketRow): WikiAttackRow {
     if (poisonous !== undefined) stats.poisonous = poisonous;
     const resistance = Number(arr(row["poison_resistance"] as string | number | null | undefined)[0]);
     if (Number.isFinite(resistance) && resistance >= 100) stats.poisonImmune = true;
+    const attributes = [...new Set(arr(row["attribute"] as string | string[] | null | undefined).map((a) => String(a).trim().toLowerCase()))].filter(
+        (a) => a.length > 0,
+    );
     return {
         page: row.page_name ?? "",
         ...(row.version_anchor ? { anchor: row.version_anchor } : {}),
@@ -158,6 +163,7 @@ export function rowToEntry(row: BucketRow): WikiAttackRow {
         ...(Number.isFinite(speed) && speed > 0 ? { speedTicks: speed } : {}),
         styles,
         ...(Object.keys(stats).length > 0 ? { stats } : {}),
+        ...(attributes.length > 0 ? { attributes } : {}),
     };
 }
 
@@ -167,7 +173,7 @@ async function fetchPage(offset: number): Promise<BucketRow[]> {
         Object.values(STAT_FIELDS)
             .map((f) => `'${f}'`)
             .join(",") +
-        ",'poisonous','poison_resistance')" +
+        ",'poisonous','poison_resistance','attribute')" +
         `.limit(${PAGE_SIZE}).offset(${offset}).run()`;
     const url = `${API}?action=bucket&format=json&query=${encodeURIComponent(query)}`;
     const response = await fetch(url, { headers: { "User-Agent": "first-person-survival-dev" } });

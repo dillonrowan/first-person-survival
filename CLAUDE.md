@@ -1,10 +1,11 @@
 # Notes for Claude
 
-## Planned systems: multiplayer, protection prayers, freezes
+## Planned systems: multiplayer, freezes
 
-The game will eventually get multiplayer, protection prayers and freeze spells (Bind, Entangle,
-Ice Barrage and so on). Until then, OSRS boss rules that depend on them are deferred, not
-dropped. Each boss file lists what it deferred in its top doc comment under "Deferred until the
+The game will eventually get multiplayer and freeze spells (Bind, Entangle, Ice Barrage and so
+on). Until then, OSRS boss rules that depend on them are deferred, not dropped. (Protection
+prayers exist: `src/combat/Prayers.ts`; a boss's attack sets what gets through them with
+`NpcAttack.throughPrayer`.) Each boss file lists what it deferred in its top doc comment under "Deferred until the
 game has them". Don't build hooks for these systems ahead of time.
 
 When porting a new boss, add any rule it skips for these reasons to that doc comment and to the
@@ -31,17 +32,6 @@ These are single-player assumptions in the code:
   credit, drops and boss chests need a rule for who gets them.
 - A boss fight resets when "the player" leaves its arena. With a group, it should reset only
   when everyone has left.
-
-### When protection prayers land
-
-- **Callisto and Artio**: Protect from Magic negates the knockback (a slow, dodgeable orb stands
-  in for praying), Protect from Missiles blocks the crescents, and Protect from Melee halves the
-  swipe.
-- **Vet'ion and Calvar'ion**: Protect from Melee against the hounds' bites.
-- **King Black Dragon** (`src/npc/KingBlackDragon.ts`): prayer against his melee and dragonfire.
-  Check the wiki for how prayer combines with the anti-dragon shield and antifire.
-- **Obor** (`src/npc/Obor.ts`): his club or throw odds come from the wiki's figures *with*
-  Protect from Missiles on. Give the odds without prayer, or switch on the player's prayer.
 
 ### When freezes land
 

@@ -77,6 +77,8 @@ export type CombatContext = {
         presence?: number;
         /** Seconds since the player last swung or shot (berserker trigger). */
         sincePlayerAttack?: number;
+        /** The protection prayer the player has on: some bosses choose their attack by it (Obor). */
+        protecting?: "magic" | "ranged" | "melee";
     };
     /** Appends bodies near a box (other NPCs, the player). */
     collect?: (plane: number, minX: number, minY: number, maxX: number, maxY: number, out: Body[]) => void;

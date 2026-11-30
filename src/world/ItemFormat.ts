@@ -40,6 +40,8 @@ export type EquipmentBonuses = {
     rangedStrength: number;
     /** Percent. */
     magicDamage: number;
+    /** Slows prayer drain (Prayers.ts drainResistance). Item exports older than prayers lack it: read it as 0. */
+    prayer: number;
 };
 
 export const NO_BONUSES: EquipmentBonuses = {
@@ -56,6 +58,7 @@ export const NO_BONUSES: EquipmentBonuses = {
     strength: 0,
     rangedStrength: 0,
     magicDamage: 0,
+    prayer: 0,
 };
 
 export type { MeleeType };
@@ -63,7 +66,8 @@ export type { MeleeType };
 /**
  * Bonuses and attack speed from an item's cache params: 0-4 stab, slash, crush, magic, ranged
  * attack; 5-9 the same defences; 10 melee strength; 12 ranged strength (ammo); 189 ranged strength
- * (weapons); 299 magic damage in tenths of a percent; 14 attack speed in ticks. Absent means 0.
+ * (weapons); 299 magic damage in tenths of a percent; 11 prayer; 14 attack speed in ticks. Absent
+ * means 0.
  */
 export function bonusesFromParams(params: Map<number, unknown> | undefined): { bonuses: EquipmentBonuses; speedTicks: number } {
     const p = (id: number): number => {
@@ -86,13 +90,14 @@ export function bonusesFromParams(params: Map<number, unknown> | undefined): { b
             strength: p(10),
             rangedStrength: p(189) + p(12),
             magicDamage: p(299) / 10,
+            prayer: p(11),
         },
         speedTicks: typeof speed === "number" ? speed : 4,
     };
 }
 
 export type ItemIcon = { zoom: number; xan: number; yan: number; zan: number; xOffset: number; yOffset: number };
-export type ItemRequirement = { skill: "melee" | "defence" | "ranged" | "magic" | "hitpoints"; level: number };
+export type ItemRequirement = { skill: "melee" | "defence" | "ranged" | "prayer" | "magic" | "hitpoints"; level: number };
 
 export type ItemInfo = {
     id: number;
@@ -129,4 +134,4 @@ export const PREFERRED_ITEM_IDS: Record<string, number> = {
 /** Rune essence and pure essence stack in this game (they do not in the cache). */
 export const FORCED_STACKABLE = new Set([1436, 7936]);
 /** Cache skill codes of item requirements. Attack and Strength are both Melee here. */
-export const SKILL_CODE: Record<number, ItemRequirement["skill"]> = { 0: "melee", 1: "defence", 2: "melee", 3: "hitpoints", 4: "ranged", 6: "magic" };
+export const SKILL_CODE: Record<number, ItemRequirement["skill"]> = { 0: "melee", 1: "defence", 2: "melee", 3: "hitpoints", 4: "ranged", 5: "prayer", 6: "magic" };

@@ -17,6 +17,10 @@ export interface CombatGear {
     /** Names of the wielded weapon and the ammunition, for weapon poison. */
     weaponName(): string | undefined;
     ammoName(): string | undefined;
+    /** Names of everything worn, for set effects (Passives.ts). */
+    wornNames(): string[];
+    /** The ammunition slot's own bonuses (a crystal bow ignores them). */
+    ammoBonuses(): EquipmentBonuses;
 }
 
 /** No items at all: no bonuses, plenty of ammunition and runes (tests, and before items load). */
@@ -29,13 +33,15 @@ export const NO_GEAR: CombatGear = {
     useRunes: () => undefined,
     weaponName: () => undefined,
     ammoName: () => undefined,
+    wornNames: () => [],
+    ammoBonuses: () => NO_BONUSES,
 };
 
 export function sumBonuses(...list: readonly EquipmentBonuses[]): EquipmentBonuses {
     const out = { ...NO_BONUSES };
     for (const b of list) {
         for (const key of Object.keys(out) as (keyof EquipmentBonuses)[]) {
-            out[key] += b[key];
+            out[key] += b[key] ?? 0;
         }
     }
     return out;

@@ -248,6 +248,18 @@ export class PlayerItems implements CombatGear {
         );
     }
 
+    wornNames(): string[] {
+        return this.equipment.all().flatMap(([, s]) => {
+            const name = this.db.get(s.id)?.name;
+            return name ? [name] : [];
+        });
+    }
+
+    ammoBonuses(): EquipmentBonuses {
+        const ammo = this.equipment.get("ammo");
+        return (ammo && this.db.get(ammo.id)?.bonuses) ?? NO_BONUSES;
+    }
+
     weaponSpeedTicks(): number {
         const weapon = this.equipment.get("weapon");
         return (weapon && this.db.get(weapon.id)?.speedTicks) ?? 4;

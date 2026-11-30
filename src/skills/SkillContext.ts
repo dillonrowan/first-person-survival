@@ -40,6 +40,8 @@ export type SkillContext = {
     player: SkillPlayer;
     /** Damages the player (a failed pickpocket). */
     hurt(amount: number): void;
+    /** Prayer points back to full (an altar); false when they already were. */
+    rechargePrayer?(): boolean;
     /** A game message for the log, e.g. "You get some logs." */
     log(text: string): void;
     /** Living NPCs within `r` tiles of a point. */

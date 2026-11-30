@@ -23,9 +23,10 @@ import { BEAR_ENRAGE_GFX } from "./NpcSpells";
  *
  * The wiki gives no number of traps; the values marked [design] are this game's.
  *
+ * Protection prayers: Protect from Magic negates the knockback orb (damage and throw), Protect from
+ * Missiles blocks the crescents, and Protect from Melee halves the swipe (PRAYED_SWIPE_SHARE).
+ *
  * Deferred until the game has them:
- * - Protection prayers: Protect from Magic negates the knockback (a slow, dodgeable orb stands in
- *   for it), Protect from Missiles the crescents, and Protect from Melee halves the swipe.
  * - Freezes: the roar breaks the boss free, and the first freeze on him always lands.
  * - Multiplayer: the swipe and the knockback splash onto players around the target.
  */
@@ -36,6 +37,8 @@ export const BEAR_SEQ = {
     death: 10017, // NPC_CALLISTO_DEATH01
 } as const;
 
+/** Share of the swipe that gets through Protect from Melee [wiki: "reduces the damage by ~50%"]. */
+export const PRAYED_SWIPE_SHARE = 0.5;
 /** Health fractions of the roars [wiki: "At specific health intervals (66% and 33%)"]. */
 export const ROAR_AT: readonly number[] = [0.66, 0.33];
 /** Speed of the knockback orb, tiles/s [wiki: "a slow magic attack"]. [design] */
@@ -114,6 +117,8 @@ export class CallistoFight implements NpcBehaviour {
                 // "His melee attack is used when he can reach his target."
                 a.maxGap = ADJACENT;
                 a.minHit = boss.meleeMin;
+                // "Using Protect from Melee reduces the damage by ~50%" [wiki].
+                a.throughPrayer = { share: PRAYED_SWIPE_SHARE };
             } else if (a.style === "magic" && a.projectile) {
                 a.projectile = { ...a.projectile, speed: KNOCKBACK_SPEED };
             }

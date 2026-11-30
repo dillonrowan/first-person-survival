@@ -4,6 +4,8 @@ import type { DefenceType, NpcCombatStats } from "../world/NpcFormat";
 import type { EquipmentBonuses } from "../world/ItemFormat";
 import type { CombatStyleDef } from "./CombatStyles";
 import { meleeType } from "./Equipment";
+import type { PassiveGear } from "./Passives";
+import { NO_PRAYER_BOOSTS, type PrayerBoosts } from "./Prayers";
 import type { SpellDef } from "./Spells";
 
 /** OSRS formulas (oldschool.runescape.wiki: Damage per second, Combat level, Experience). Pure functions. */
@@ -31,9 +33,9 @@ export function levelForXp(xp: number): number {
     return level;
 }
 
-/** Combat level; Melee counts as Attack + Strength, and there is no Prayer. */
-export function combatLevel(l: { melee: number; defence: number; hitpoints: number; ranged: number; magic: number }): number {
-    const base = (l.defence + l.hitpoints) / 4;
+/** Combat level; Melee counts as Attack + Strength. Prayer is 1 when absent. */
+export function combatLevel(l: { melee: number; defence: number; hitpoints: number; ranged: number; magic: number; prayer?: number }): number {
+    const base = (l.defence + l.hitpoints + Math.floor((l.prayer ?? 1) / 2)) / 4;
     const melee = (13 * 2 * l.melee) / 40;
     const ranged = (13 * Math.floor((3 * l.ranged) / 2)) / 40;
     const magic = (13 * Math.floor((3 * l.magic) / 2)) / 40;
@@ -66,14 +68,26 @@ export type PlayerAttack = {
     /** Weapon poison severity this attack can apply, and its chance on a damaging hit. */
     poisonSeverity?: number;
     poisonChance?: number;
+    /** The gear's passive effects, resolved against the target when the attack lands (Passives.ts). */
+    passive?: PassiveGear;
 };
 
 type Rolls = { attackRoll: number; maxHit: number; defenceType: DefenceType };
 
-export function playerMeleeAttack(melee: number, style: CombatStyleDef, bonuses: EquipmentBonuses): Rolls {
+/**
+ * Melee rolls from the Attack and Strength levels in use (Melee with any potion boost): effective
+ * level = floor(level x prayer) + style bonus + 8 [wiki: Damage per second/Melee].
+ */
+export function playerMeleeAttack(
+    attack: number,
+    strength: number,
+    style: CombatStyleDef,
+    bonuses: EquipmentBonuses,
+    prayer: PrayerBoosts = NO_PRAYER_BOOSTS,
+): Rolls {
     const type = meleeType(bonuses);
-    const effAttack = melee + style.accuracy + 8;
-    const effStrength = melee + style.strength + 8;
+    const effAttack = Math.floor(attack * prayer.attack) + style.accuracy + 8;
+    const effStrength = Math.floor(strength * prayer.strength) + style.strength + 8;
     return {
         attackRoll: effAttack * (bonuses[type] + 64),
         maxHit: Math.floor((effStrength * (bonuses.strength + 64) + 320) / 640),
@@ -81,20 +95,36 @@ export function playerMeleeAttack(melee: number, style: CombatStyleDef, bonuses:
     };
 }
 
-/** The ammunition strength is already in `bonuses.rangedStrength` (the ammo slot). */
-export function playerRangedAttack(ranged: number, style: CombatStyleDef, bonuses: EquipmentBonuses, crossbow: boolean): Rolls {
-    const eff = ranged + style.accuracy + 8;
+/**
+ * The ammunition strength is already in `bonuses.rangedStrength` (the ammo slot). Ranged prayers
+ * boost accuracy and strength by their own amounts (Rigour: +20% and +23%).
+ */
+export function playerRangedAttack(
+    ranged: number,
+    style: CombatStyleDef,
+    bonuses: EquipmentBonuses,
+    crossbow: boolean,
+    prayer: PrayerBoosts = NO_PRAYER_BOOSTS,
+): Rolls {
+    const effAttack = Math.floor(ranged * prayer.rangedAttack) + style.accuracy + 8;
+    const effStrength = Math.floor(ranged * prayer.rangedStrength) + style.strength + 8;
     return {
-        attackRoll: eff * (bonuses.ranged + 64),
-        maxHit: Math.floor(0.5 + (eff * (bonuses.rangedStrength + 64)) / 640),
+        attackRoll: effAttack * (bonuses.ranged + 64),
+        maxHit: Math.floor(0.5 + (effStrength * (bonuses.rangedStrength + 64)) / 640),
         defenceType: crossbow ? "heavy" : "standard",
     };
 }
 
-export function playerMagicAttack(magic: number, bonuses: EquipmentBonuses, spell: Pick<SpellDef, "maxHit">): Rolls {
+/** Magic prayers boost the accuracy level and add their magic damage percent (Augury +4%). */
+export function playerMagicAttack(
+    magic: number,
+    bonuses: EquipmentBonuses,
+    spell: Pick<SpellDef, "maxHit">,
+    prayer: PrayerBoosts = NO_PRAYER_BOOSTS,
+): Rolls {
     return {
-        attackRoll: (magic + 9) * (bonuses.magic + 64),
-        maxHit: Math.floor(spell.maxHit * (1 + bonuses.magicDamage / 100)),
+        attackRoll: (Math.floor(magic * prayer.magic) + 9) * (bonuses.magic + 64),
+        maxHit: Math.floor(spell.maxHit * (1 + (bonuses.magicDamage + prayer.magicDamage) / 100)),
         defenceType: "magic",
     };
 }
@@ -133,7 +163,8 @@ export function npcMaxHit(s: NpcCombatStats, style: AttackStyle): number {
 
 /**
  * The player defence roll against an NPC attack. Magic defence is 70% Magic and 30% Defence;
- * `styleDefence` is the defensive style bonus (+3).
+ * `styleDefence` is the defensive style bonus (+3). Defence prayers multiply the Defence level and
+ * magic prayers the Magic level first.
  */
 export function playerDefenceRoll(
     defence: number,
@@ -141,12 +172,15 @@ export function playerDefenceRoll(
     bonuses: EquipmentBonuses,
     type: DefenceType,
     styleDefence: number,
+    prayer: PrayerBoosts = NO_PRAYER_BOOSTS,
 ): number {
+    const def = Math.floor(defence * prayer.defence);
     if (type === "magic") {
-        const level = Math.floor((7 * magic + 3 * (defence + styleDefence)) / 10);
+        const mag = Math.floor(magic * prayer.magic);
+        const level = Math.floor((7 * mag + 3 * (def + styleDefence)) / 10);
         return (level + 8) * (bonuses.defMagic + 64);
     }
-    const effective = defence + styleDefence + 8;
+    const effective = def + styleDefence + 8;
     const bonus =
         type === "stab" ? bonuses.defStab : type === "slash" ? bonuses.defSlash : type === "crush" ? bonuses.defCrush : bonuses.defRanged;
     return effective * (bonus + 64);

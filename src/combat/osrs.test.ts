@@ -19,6 +19,8 @@ import {
     xpForLevel,
 } from "./Osrs";
 import { SPELLS } from "./Spells";
+import { NO_PRAYER_BOOSTS, PlayerPrayers } from "./Prayers";
+import { PlayerSkills } from "./Skills";
 import { NO_BONUSES } from "../world/ItemFormat";
 import type { NpcCombatStats } from "../world/NpcFormat";
 
@@ -73,11 +75,23 @@ describe("hit chance", () => {
 
 describe("player attacks", () => {
     it("melee", () => {
-        expect(playerMeleeAttack(1, accurate, BRONZE_SWORD)).toEqual({ attackRoll: 816, maxHit: 1, defenceType: "stab" });
+        expect(playerMeleeAttack(1, 1, accurate, BRONZE_SWORD)).toEqual({ attackRoll: 816, maxHit: 1, defenceType: "stab" });
         const whip = { ...NO_BONUSES, slash: 82, strength: 82 };
-        const r = playerMeleeAttack(99, aggressive, whip);
+        const r = playerMeleeAttack(99, 99, aggressive, whip);
         expect(r.maxHit).toBe(25);
         expect(r.attackRoll).toBe(107 * 146);
+    });
+
+    it("melee with potion boosts and Piety", () => {
+        const whip = { ...NO_BONUSES, slash: 82, strength: 82 };
+        const piety = { ...NO_PRAYER_BOOSTS, attack: 1.2, strength: 1.23, defence: 1.25 };
+        // Super combat at 99: 118 and 118; Piety: floor(118 x 1.2) = 141, floor(118 x 1.23) = 145.
+        const r = playerMeleeAttack(118, 118, aggressive, whip, piety);
+        expect(r.attackRoll).toBe((141 + 8) * 146);
+        expect(r.maxHit).toBe(Math.floor(((145 + 3 + 8) * 146 + 320) / 640));
+        // Separate levels: only the Strength level moves the max hit.
+        expect(playerMeleeAttack(1, 99, aggressive, whip).maxHit).toBe(25);
+        expect(playerMeleeAttack(1, 99, aggressive, whip).attackRoll).toBe(9 * 146);
     });
 
     it("ranged", () => {
@@ -90,6 +104,11 @@ describe("player attacks", () => {
         expect(r.maxHit).toBe(19);
         expect(r.attackRoll).toBe(14630);
         expect(playerRangedAttack(1, rangedAccurate, NO_BONUSES, true).defenceType).toBe("heavy");
+        // Rigour: +20% accuracy, +23% strength.
+        const rigour = { ...NO_PRAYER_BOOSTS, rangedAttack: 1.2, rangedStrength: 1.23 };
+        const b = playerRangedAttack(99, rangedAccurate, { ...NO_BONUSES, ranged: 69, rangedStrength: 49 }, false, rigour);
+        expect(b.attackRoll).toBe((118 + 3 + 8) * (69 + 64));
+        expect(b.maxHit).toBe(Math.floor(0.5 + ((121 + 3 + 8) * (49 + 64)) / 640));
     });
 
     it("magic", () => {
@@ -98,6 +117,11 @@ describe("player attacks", () => {
         const fireWave = SPELLS.find((s) => s.id === "fire-wave")!;
         expect(playerMagicAttack(75, { ...NO_BONUSES, magicDamage: 15 }, fireWave).maxHit).toBe(23);
         expect(MAGIC_STYLE.kind).toBe("magic");
+        // Augury: +25% magic accuracy, +4% magic damage.
+        const augury = { ...NO_PRAYER_BOOSTS, magic: 1.25, magicDamage: 4 };
+        const a = playerMagicAttack(75, { ...NO_BONUSES, magicDamage: 15 }, fireWave, augury);
+        expect(a.attackRoll).toBe((93 + 9) * 64);
+        expect(a.maxHit).toBe(Math.floor(20 * 1.19));
     });
 
     it("picks the melee type from the largest bonus", () => {
@@ -124,6 +148,18 @@ describe("player defence", () => {
         expect(playerDefenceRoll(1, 1, NO_BONUSES, "slash", 0)).toBe(576);
         expect(playerDefenceRoll(1, 1, NO_BONUSES, "magic", 0)).toBe(576);
         expect(playerDefenceRoll(1, 1, NO_BONUSES, "slash", 3)).toBe(768);
+        // Piety: floor(99 x 1.25) = 123; magic defence takes 30% of the prayed Defence level.
+        const piety = { ...NO_PRAYER_BOOSTS, defence: 1.25 };
+        expect(playerDefenceRoll(99, 1, NO_BONUSES, "crush", 0, piety)).toBe((123 + 8) * 64);
+        expect(playerDefenceRoll(99, 1, NO_BONUSES, "magic", 0, piety)).toBe((Math.floor((7 + 3 * 123) / 10) + 8) * 64);
+    });
+
+    it("counts Prayer in the combat level", () => {
+        expect(combatLevel({ melee: 99, defence: 99, hitpoints: 99, ranged: 99, magic: 99, prayer: 99 })).toBe(126);
+        const skills = new PlayerSkills();
+        skills.setXp("prayer", xpForLevel(43));
+        expect(skills.combatLevel()).toBe(combatLevel({ ...skills.levels() }));
+        expect(new PlayerPrayers(skills).blocked("protectFromMelee")).toBeUndefined();
     });
 });
 

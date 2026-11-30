@@ -17,7 +17,7 @@ const fakeStorage = () => {
 describe("PlayerSkills", () => {
     it("starts at level 1 with 10 hitpoints", () => {
         const s = new PlayerSkills();
-        expect(s.levels()).toEqual({ melee: 1, defence: 1, ranged: 1, magic: 1, hitpoints: 10 });
+        expect(s.levels()).toEqual({ melee: 1, defence: 1, ranged: 1, prayer: 1, magic: 1, hitpoints: 10 });
         expect(s.combatLevel()).toBe(3);
     });
 

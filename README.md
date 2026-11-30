@@ -55,7 +55,8 @@ For movement, combat, interactions, props, flying, and the HUD, see the
 | Space      | Jump                                                            |
 | N          | Toggle flying; Space / C to rise / sink                         |
 | E / R / T  | First / second / third action on what you aim at (E picks up a prop) |
-| Tab / K    | Inventory and equipment / skills                                |
+| Tab / K / P | Inventory and equipment / skills / prayer                      |
+| 1 / 2 / 3 / 4 | Protect from Magic / Missiles / Melee; quick prayers          |
 | Left mouse | While carrying a prop: throw it (E drops it)                    |
 | Esc        | Release the mouse                                               |
 | V          | Third-person camera (dev builds only)                           |

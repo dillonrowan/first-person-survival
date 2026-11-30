@@ -33,6 +33,8 @@ export function weaponPoisonSeverity(itemName: string | undefined, kind: "melee"
 export class Poison {
     severity = 0;
     private timer = 0;
+    /** Seconds of immunity an antipoison still gives. */
+    immuneFor = 0;
 
     get active(): boolean {
         return this.severity > 0;
@@ -43,16 +45,26 @@ export class Poison {
         return Math.floor((this.severity + 4) / 5);
     }
 
-    /** Poisons with `severity`; a weaker poison than the current one changes nothing. Returns whether it took. */
+    /**
+     * Poisons with `severity`; a weaker poison than the current one, or any poison during an
+     * antipoison's immunity, changes nothing. Returns whether it took.
+     */
     apply(severity: number): boolean {
-        if (severity <= 0 || severity < this.severity) return false;
+        if (severity <= 0 || severity < this.severity || this.immuneFor > 0) return false;
         if (!this.active) this.timer = 0;
         this.severity = severity;
         return true;
     }
 
+    /** An antipoison: cures, and keeps poison off for `seconds` (never shortening an immunity already running). */
+    protect(seconds: number): void {
+        this.cure();
+        this.immuneFor = Math.max(this.immuneFor, seconds);
+    }
+
     /** Advances the timer; returns the damage of a poison hit that is due, else 0. */
     update(dt: number): number {
+        this.immuneFor = Math.max(0, this.immuneFor - dt);
         if (!this.active) return 0;
         this.timer -= dt;
         if (this.timer > 0) return 0;

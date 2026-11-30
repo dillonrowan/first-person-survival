@@ -70,6 +70,8 @@ export const LAST_PHASE_PACE = 0.6;
 const NEAREST_PILE_CHANCE = 0.7;
 /** Seconds of one bite when the cache has no feeding clip. [design] */
 const BITE_SECONDS = 1.2;
+/** What a rat's bite does through Protect from Melee [wiki: "hit 0-1 through Protect from Melee"]. */
+export const RAT_THROUGH_PRAYER = { share: 1, max: 1 } as const;
 /** Rats keep at least this far from the player when they appear, tiles. [design] */
 const RAT_CLEARANCE = 2.5;
 
@@ -323,6 +325,8 @@ export class ScurriusFight implements NpcBehaviour {
             void this.world.summonRat(tile.x, tile.y, plane).then((rat) => {
                 if (!rat) return;
                 this.rats.add(rat);
+                // "The rats are very accurate and hit 0-1 through Protect from Melee" [wiki].
+                for (const a of rat.attacker.all) if (a.style === "melee") a.throughPrayer = RAT_THROUGH_PRAYER;
                 // Giant rats are aggressive [OSRS Wiki: Giant rat (Scurrius)].
                 rat.becomeAlerted(player.x, player.y);
             });

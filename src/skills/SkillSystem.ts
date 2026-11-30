@@ -8,6 +8,8 @@ import { Fires } from "./fires";
 import { Fishing } from "./fishing";
 import { GatherJob, Gathering } from "./gathering";
 import { Hunter } from "./hunter";
+import { Burying } from "./prayer";
+import { PrayerAltars } from "./PrayerAltars";
 import { Runecraft } from "./runecraft";
 import type { Job, JobInput, SkillContext, ToolMotion } from "./SkillContext";
 import { Slayer } from "./slayer";
@@ -48,6 +50,8 @@ export class SkillSystem {
     readonly slayer: Slayer;
     readonly runecraft: Runecraft;
     readonly chests: BossChests;
+    readonly burying: Burying;
+    readonly altars: PrayerAltars;
 
     constructor(
         readonly ctx: SkillContext,
@@ -63,6 +67,8 @@ export class SkillSystem {
         this.slayer = new Slayer(ctx);
         this.runecraft = new Runecraft(ctx, this);
         this.chests = new BossChests(ctx);
+        this.burying = new Burying(ctx);
+        this.altars = new PrayerAltars(ctx);
         ctx.clock.onTick((t) => this.tick(t));
     }
 
@@ -87,6 +93,7 @@ export class SkillSystem {
 
     /** Per frame: the cancel rules, then the job's own frame (fishing). */
     update(input: FrameInput): void {
+        this.burying.update(input.dt);
         const job = this.job;
         if (!job) return;
         const p = this.ctx.player;
@@ -199,6 +206,7 @@ export class SkillSystem {
     /** A skill loc's action was chosen (E, R or T). */
     locAction(instance: SkillLocInstance, action: string): void {
         const role = this.ctx.data.locs[instance.loc.id];
+        if (this.altars.locAction(instance)) return;
         if (this.hunter.locAction(instance, action)) return;
         switch (role?.role) {
             case "tree":
@@ -278,10 +286,7 @@ export class SkillSystem {
         if (/^light$/i.test(action)) return this.fires.light(item);
         if (/^lay$/i.test(action)) return this.hunter.lay(item);
         if (/^clean$/i.test(action)) return this.artisan.clean(item);
-        if (/^bury$/i.test(action)) {
-            this.ctx.log("Prayer isn't available in this game yet.");
-            return true;
-        }
+        if (/^(bury|scatter)$/i.test(action)) return this.burying.bury(slot, item);
         if (/^drink$/i.test(action)) return this.artisan.drink(slot, item);
         return false;
     }
