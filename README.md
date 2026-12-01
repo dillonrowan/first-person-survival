@@ -67,9 +67,10 @@ an overhead. Charging while sprinting at full stamina gives a lunging rush; atta
 fast gives a plunging strike. Hits fill the adrenaline bar, and when it is full your next charged
 attack is a finishing blow. NPCs with an Attack option take damage, flinch, get knocked back and
 die. Once hit, an NPC fights: it runs or walks in, zig-zags while you look straight at it, then
-holds its ideal distance with short combat steps, and flees when badly hurt. It does not strike
-back yet. The numbers and their sources are in
-[docs/combat-movement-spec.md](docs/combat-movement-spec.md). Weapon art goes in
+holds its ideal distance with short combat steps, and flees when badly hurt. The numbers and their
+sources are in [docs/combat-movement-spec.md](docs/combat-movement-spec.md); how levels and gear are
+balanced against the bosses, and how to retune them, is in
+[docs/combat-balance.md](docs/combat-balance.md). Weapon art goes in
 `public/models/weapons/`, see [docs/weapon-models.md](docs/weapon-models.md).
 
 Knocked-down and killed NPCs become ragdolls, as in Dark Messiah: their body parts (found from the

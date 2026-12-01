@@ -1,5 +1,12 @@
 # Notes for Claude
 
+## Combat balance
+
+Before changing gear, combat stats, prayers, potions, passives or a boss fight, read
+`docs/combat-balance.md`. It says where each number comes from, which numbers not to edit (item
+and NPC stats come from OSRS), and which checks to run (`src/combat/balance.test.ts`, then
+`tests/boss-balance.spec.ts` for the bosses a change touches).
+
 ## Planned systems: multiplayer
 
 The game will eventually get multiplayer. Until then, OSRS boss rules that depend on it are
