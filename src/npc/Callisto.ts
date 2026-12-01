@@ -26,8 +26,12 @@ import { BEAR_ENRAGE_GFX } from "./NpcSpells";
  * Protection prayers: Protect from Magic negates the knockback orb (damage and throw), Protect from
  * Missiles blocks the crescents, and Protect from Melee halves the swipe (PRAYED_SWIPE_SHARE).
  *
+ * Freezes (Bind, Snare, Entangle): with a total magic attack bonus of 0 or more, Callisto's first
+ * freeze always lands and later ones are rolled; every freeze on Artio lands while she is not frozen
+ * [wiki: Callisto/Strategies, Artio/Strategies]. The roar breaks either free. Frozen, they still fire
+ * crescents at a player out of their reach.
+ *
  * Deferred until the game has them:
- * - Freezes: the roar breaks the boss free, and the first freeze on him always lands.
  * - Multiplayer: the swipe and the knockback splash onto players around the target.
  */
 
@@ -59,6 +63,8 @@ export type BearBoss = {
     traps: number;
     /** The red glow of its roar. */
     enrageGfx: number;
+    /** Which freezes land whatever the roll (magic attack bonus 0 or more): Callisto's first, Artio's every one [wiki]. */
+    sureFreezes: "first" | "every";
 };
 
 export const CALLISTO: BearBoss = {
@@ -68,6 +74,7 @@ export const CALLISTO: BearBoss = {
     meleeMin: 35,
     traps: 12,
     enrageGfx: BEAR_ENRAGE_GFX.callisto,
+    sureFreezes: "first",
 };
 
 export const ARTIO: BearBoss = {
@@ -77,6 +84,7 @@ export const ARTIO: BearBoss = {
     meleeMin: 15,
     traps: 8,
     enrageGfx: BEAR_ENRAGE_GFX.artio,
+    sureFreezes: "every",
 };
 
 export const BEAR_BOSSES: readonly BearBoss[] = [CALLISTO, ARTIO];
@@ -164,10 +172,26 @@ export class CallistoFight implements NpcBehaviour {
         }
     }
 
+    /** Whether the next freeze lands whatever the roll: Callisto's first, every one of Artio's [wiki]. */
+    get freezeSure(): boolean {
+        return this.boss.sureFreezes === "every" || !this.frozenOnce;
+    }
+
+    private frozenOnce = false;
+
+    frozen(): void {
+        this.frozenOnce = true;
+    }
+
     special(npc: Npc, attack: NpcAttack, when: "start" | "impact"): void {
         if (attack.special !== "traps") return;
-        if (when === "start") this.world.roar?.(npc, this.boss);
-        else this.layTraps(npc);
+        if (when === "start") {
+            // The roar breaks the boss free [wiki].
+            npc.unfreeze();
+            this.world.roar?.(npc, this.boss);
+        } else {
+            this.layTraps(npc);
+        }
     }
 
     /** Traps on random open tiles of the den, none under the boss. */

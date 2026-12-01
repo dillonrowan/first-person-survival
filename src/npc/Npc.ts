@@ -118,7 +118,14 @@ export interface NpcBehaviour {
      * impact. Such moves never reach CombatContext.strike.
      */
     special?(npc: Npc, attack: NpcAttack, when: "start" | "impact", player: { x: number; y: number; plane: number }): void;
+    /** True while the next freeze cast on it lands whatever the roll (Callisto's first). */
+    readonly freezeSure?: boolean;
+    /** A freeze took hold. */
+    frozen?(npc: Npc): void;
 }
+
+/** After a freeze wears off, or the NPC breaks free, no new freeze takes for 5 ticks [wiki: Entangle]. */
+export const FREEZE_IMMUNITY_SECONDS = 5 * 0.6;
 
 /** Outcome of a kick on an NPC. */
 export type KickOutcome = "dodged" | "hit";
@@ -197,6 +204,10 @@ export class Npc {
     gone = false;
     /** True once hurt: the NPC fights (moves freely, off the tile grid) until it loses the player. */
     alerted = false;
+    /** Seconds a freeze (Bind, Snare, Entangle) still holds it in place; it can still attack. */
+    frozenFor = 0;
+    /** Seconds before a new freeze can take, after one wore off or it broke free. */
+    freezeImmuneFor = 0;
     /** Current speed of free movement in tiles/s, for animation. */
     moveSpeed = 0;
     /** The body's ragdoll while knocked down or dead (spec 20). */
@@ -508,6 +519,30 @@ export class Npc {
         }
     }
 
+    /**
+     * A freeze for `seconds`, shortened by its freeze resistance [wiki: Freeze]. None while it is
+     * frozen or immune, nor on a monster that cannot be frozen. Returns whether it took.
+     */
+    freeze(seconds: number): boolean {
+        const resistance = this.combatStats.freezeResistance ?? 0;
+        if (this.frozenFor > 0 || this.freezeImmuneFor > 0 || resistance >= 100 || this.combatant.dead) return false;
+        this.frozenFor = seconds * (1 - resistance / 100);
+        this.behaviour?.frozen?.(this);
+        return true;
+    }
+
+    /** Breaks free of a freeze (a boss's roar, a run to its food); the immunity follows as when one wears off. */
+    unfreeze(): void {
+        if (this.frozenFor <= 0) return;
+        this.frozenFor = 0;
+        this.freezeImmuneFor = FREEZE_IMMUNITY_SECONDS;
+    }
+
+    /** The next freeze cast on it lands whatever the roll (its fight says so). */
+    get freezeSure(): boolean {
+        return !!this.behaviour?.freezeSure;
+    }
+
     /** A standing humanoid body can parry: it has the guard and parry clips to show it. */
     get canParry(): boolean {
         return !!this.reactions?.humanoid && !this.ragdoll && !this.combatant.incapacitated;
@@ -697,6 +732,15 @@ export class Npc {
         this.sinceKick += dt;
         this.sinceHit += dt;
         this.reactionClock += dt;
+        if (this.frozenFor > 0) {
+            this.frozenFor -= dt;
+            if (this.frozenFor <= 0) {
+                this.frozenFor = 0;
+                this.freezeImmuneFor = FREEZE_IMMUNITY_SECONDS;
+            }
+        } else {
+            this.freezeImmuneFor = Math.max(0, this.freezeImmuneFor - dt);
+        }
         const x = this.fineX / RS_UNITS_PER_TILE;
         const y = this.fineY / RS_UNITS_PER_TILE;
         if (dt > 0 && !Number.isNaN(this.lastX)) {
@@ -888,6 +932,10 @@ export class Npc {
             move.vy = ty * lunge;
             move.faceX = tx;
             move.faceY = ty;
+        }
+        // Frozen: it turns and attacks what it can reach, but does not move.
+        if (this.frozenFor > 0) {
+            move.vx = move.vy = 0;
         }
         this.orientation = faceOrientation(move.faceX, move.faceY);
 

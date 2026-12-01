@@ -21,14 +21,6 @@ const npcOf = (id: number): NpcInfo => {
     return { stats: a.combat, styles: a.attackStyles ?? [{ style: "melee", weight: 1, hitPow: 0.7, minGap: 0 }], name: a.name, size: a.size };
 };
 
-/**
- * Bosses whose OSRS strategy needs what the game does not have yet: Callisto is fought from range
- * while frozen ("a method of freezing the boss in place is strongly recommended" [wiki]); without
- * freezes the recommended ranger has to move or block to survive him. Their recommended setup must
- * still come close.
- */
-const NEEDS_MOVEMENT = new Set(["Callisto"]);
-
 describe.each(BOSS_SETUPS.map((s) => [s.spec.name, s] as const))("%s", (_, setup) => {
     const fights = Object.fromEntries(TIERS.map((t) => [t, estimateFight(setup.tiers[t], setup.spec, npcOf, items)])) as Record<Tier, FightEstimate>;
 
@@ -46,10 +38,10 @@ describe.each(BOSS_SETUPS.map((s) => [s.spec.name, s] as const))("%s", (_, setup
         }
     });
 
-    it("the wiki's recommended setup wins standing still, and is a real fight below it", () => {
+    it("the wiki's recommended setup wins standing still, and is much harder below it", () => {
         expect(fights.recommended.ttk).toBeLessThan(5 * 60);
-        expect(fights.recommended.margin).toBeGreaterThanOrEqual(NEEDS_MOVEMENT.has(setup.spec.name) ? 0.6 : 1);
-        expect(fights.below.margin).toBeLessThan(1);
+        expect(fights.recommended.margin).toBeGreaterThanOrEqual(1);
+        expect(fights.below.margin).toBeLessThan(fights.recommended.margin / 2);
     });
 
     it("maxed is much easier than recommended", () => {

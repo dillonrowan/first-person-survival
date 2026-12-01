@@ -1,11 +1,12 @@
 # Notes for Claude
 
-## Planned systems: multiplayer, freezes
+## Planned systems: multiplayer
 
-The game will eventually get multiplayer and freeze spells (Bind, Entangle, Ice Barrage and so
-on). Until then, OSRS boss rules that depend on them are deferred, not dropped. (Protection
-prayers exist: `src/combat/Prayers.ts`; a boss's attack sets what gets through them with
-`NpcAttack.throughPrayer`.) Each boss file lists what it deferred in its top doc comment under "Deferred until the
+The game will eventually get multiplayer. Until then, OSRS boss rules that depend on it are
+deferred, not dropped. (Protection prayers exist: `src/combat/Prayers.ts`; a boss's attack sets
+what gets through them with `NpcAttack.throughPrayer`. Freezes exist: the binding spells in
+`src/combat/Spells.ts`, `Npc.freeze`/`unfreeze`, and `NpcBehaviour.freezeSure`/`frozen` for a
+fight's own rules.) Each boss file lists what it deferred in its top doc comment under "Deferred until the
 game has them". Don't build hooks for these systems ahead of time.
 
 When porting a new boss, add any rule it skips for these reasons to that doc comment and to the
@@ -32,7 +33,3 @@ These are single-player assumptions in the code:
   credit, drops and boss chests need a rule for who gets them.
 - A boss fight resets when "the player" leaves its arena. With a group, it should reset only
   when everyone has left.
-
-### When freezes land
-
-- **Callisto and Artio**: the roar breaks the boss free, and the first freeze on him always lands.

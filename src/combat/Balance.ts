@@ -16,6 +16,7 @@ import {
     playerMeleeAttack,
     playerRangedAttack,
 } from "./Osrs";
+import { FREEZE_IMMUNITY_SECONDS } from "../npc/Npc";
 import { NO_PRAYER_BOOSTS, type PrayerBoosts, type PrayerId, type ProtectedStyle, prayerById, secondsPerPoint } from "./Prayers";
 import { amountFor, potionEffect } from "../items/Potions";
 import { SPELLS, SPELL_TICKS } from "./Spells";
@@ -25,7 +26,7 @@ import { type PassiveTarget, expectedHit, firesOwnArrows, hitPlan, poweredStaff 
  * A fight estimate for balancing: expected damage per second both ways from the game's own OSRS
  * formulas (Osrs.ts), the game's NPC attack rhythm (NpcAttacker), prayers and potions, and the
  * player's food and prayer points. It assumes average aim (hit-zone factor 1), a player who neither
- * dodges projectiles nor blocks blows, and who steps off half the marked tiles (HAZARD_DODGE): a
+ * dodges projectiles nor blocks blows, and who steps off most marked tiles (HAZARD_DODGE): a
  * better player has an easier fight than this. Used by balance.test.ts.
  */
 
@@ -49,6 +50,8 @@ export type Loadout = {
     antifire?: "regular" | "super";
     food: { name: string; count: number };
     prayerPotions?: number;
+    /** A binding spell (Spells.ts id) cast to hold the boss while shooting from range. */
+    freeze?: string;
 };
 
 /** What a boss fight adds to the NPC's own stats. */
@@ -79,11 +82,16 @@ export type BossSpec = {
     hazardDps?: number;
     /** The styles it hits the player with itself; absent: all of its exported styles (Vet'ion: none, only tiles). */
     styles?: readonly AttackStyle[];
+    /** Which freezes land whatever the roll with a magic attack bonus of 0 or more (Callisto's first, Artio's every one). */
+    sureFreezes?: "first" | "every";
     /** In the Wilderness: Craw's bow, the chainmaces and the sceptres get their bonus. */
     wilderness?: boolean;
     /** Minions that fight alongside it: how many, and the share of the fight they are alive. */
     minions?: { id: number; count: number; share: number; throughPrayer?: { share?: number; max?: number } };
 };
+
+/** Seconds a boss takes to close in again after a freeze wears off. [design] */
+export const FREEZE_APPROACH_SECONDS = 1.5;
 
 /**
  * Share of tile attacks an average player steps away from in time: lightning glows 1.2 s and rubble
@@ -242,7 +250,22 @@ export function estimateFight(
     const accuracy = hitChance(rolls.attackRoll, defenceRoll);
     const maxHit = rolls.maxHit;
     const perAttack = expectedHit(plan, rolls.attackRoll, defenceRoll, rolls.maxHit, victim, lv.ranged);
-    const dps = (perAttack / interval) * (boss.damageShare ?? 1);
+    // A ranged or magic player who freezes the boss keeps out of its reach while the freeze holds:
+    // it reaches them only in the immunity after a freeze and while it closes in, and the cast costs
+    // an attack (FREEZE_APPROACH_SECONDS is the closing in). [design]
+    const freezeSpell = loadout.freeze && loadout.style !== "melee" ? SPELLS.find((sp) => sp.id === loadout.freeze) : undefined;
+    const resistance = s.freezeResistance ?? 0;
+    const freezes = !!freezeSpell?.freezeTicks && loadout.levels.magic >= freezeSpell.level && resistance < 100;
+    const hold = freezes ? freezeSpell!.freezeTicks! * TICK_SECONDS * (1 - resistance / 100) : 0;
+    // A freeze is rolled like any spell (the player's Magic and magic attack bonus against the boss's
+    // magic defence) unless the fight makes it sure; each splash costs another cast while it can reach.
+    const sure = boss.sureFreezes === "every" && bonuses.magic >= 0;
+    const lands = sure ? 1 : Math.max(0.05, hitChance((Math.floor(lv.magic * boosts.magic) + 9) * (bonuses.magic + 64), npcDefenceRoll(s, "magic")));
+    const castTime = SPELL_TICKS * TICK_SECONDS;
+    const exposed = FREEZE_IMMUNITY_SECONDS + FREEZE_APPROACH_SECONDS + castTime * (1 / lands - 1);
+    const cycle = hold + exposed + castTime;
+    const reachShare = freezes ? exposed / cycle : 1;
+    const dps = (perAttack / interval) * (boss.damageShare ?? 1) * (freezes ? 1 - castTime / lands / cycle : 1);
     const hp = s.hitpoints + (boss.extraHp ?? 0);
     const ttk = dps > 0 ? hp / dps : Infinity;
 
@@ -284,6 +307,12 @@ export function estimateFight(
     const guardOf = (st: AttackStyle): ProtectedStyle | undefined =>
         loadout.protect && (st === "melee" || st === "ranged" || st === "magic") && usable(PROTECTION[st]) ? st : undefined;
     const bossCadence = npcCadence(npc);
+    // Held at range, its blows become its ranged attacks (Callisto's crescents), if it has any.
+    if (freezes && bossCadence.melee) {
+        const held = bossCadence.melee * (1 - reachShare);
+        bossCadence.melee *= reachShare;
+        if (bossCadence.ranged !== undefined) bossCadence.ranged += held;
+    }
     const bossStyles = (Object.keys(bossCadence) as AttackStyle[]).filter((st) => !boss.styles || boss.styles.includes(st));
     const minion = boss.minions && npcOf(boss.minions.id);
     const minionCadence = minion ? npcCadence(minion) : {};

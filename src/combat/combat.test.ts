@@ -18,6 +18,7 @@ import { NO_GEAR, type CombatGear } from "./Equipment";
 import { PlayerSkills } from "./Skills";
 import { Spellbook, SPELLS } from "./Spells";
 import { NPC_EFFECTS } from "../npc/NpcSpells";
+import { NO_BONUSES } from "../world/ItemFormat";
 
 /** The attacker stats of a level 1 NPC with these max hits. */
 const attackerStats = (maxHit: Partial<Record<AttackStyle, number>>) => ({ ...fallbackCombatStats(1), maxHit });
@@ -868,6 +869,51 @@ describe("OSRS damage from the player", () => {
         expect(ledger.empty).toBe(true);
     });
 
+    /** Casts a binding spell at the dummy, which notes the freezes it is given. */
+    function bindAt(spell: string, random: () => number, sure = false) {
+        const { target, bodies } = dummy(1000);
+        const frozen: number[] = [];
+        Object.assign(target, { freeze: (seconds: number) => (frozen.push(seconds), true), freezeSure: sure });
+        const skills = new PlayerSkills();
+        skills.setXp("magic", xpForLevel(99));
+        const book = new Spellbook();
+        book.equip(spell, 99);
+        const combat = new PlayerCombat(bodies, noWalls, random, skills, book, NO_GEAR);
+        combat.update(0.01, player, { ...idle, castPressed: true });
+        for (let i = 0; i < 30; i++) combat.update(0.02, player, idle);
+        return { target, skills, frozen };
+    }
+
+    it("binding spells freeze what they land on and give their XP, even for no damage", () => {
+        const entangle = bindAt("entangle", scripted(0, 0.99, 0, 0.99));
+        expect(entangle.frozen).toEqual([24 * 0.6]);
+        expect(1000 - entangle.target.combatant.health).toBeGreaterThan(0);
+        const bind = bindAt("bind", scripted(0, 0.5, 0.99));
+        expect(bind.frozen).toEqual([8 * 0.6]);
+        expect(bind.target.combatant.health).toBe(1000);
+        expect(bind.skills.xp("magic")).toBeCloseTo(xpForLevel(99) + 31);
+    });
+
+    it("a binding spell that splashes freezes nothing, unless the first freeze always lands", () => {
+        expect(bindAt("snare", scripted(0.999)).frozen).toEqual([]);
+        expect(bindAt("snare", scripted(0.999), true).frozen).toEqual([16 * 0.6]);
+    });
+
+    it("a sure freeze needs a magic attack bonus of 0 or more [wiki: Callisto/Strategies]", () => {
+        const { target, bodies } = dummy(1000);
+        const frozen: number[] = [];
+        Object.assign(target, { freeze: (seconds: number) => (frozen.push(seconds), true), freezeSure: true });
+        const skills = new PlayerSkills();
+        skills.setXp("magic", xpForLevel(99));
+        const book = new Spellbook();
+        book.equip("snare", 99);
+        const minus = { ...NO_BONUSES, magic: -10 };
+        const combat = new PlayerCombat(bodies, noWalls, scripted(0.999), skills, book, { ...NO_GEAR, bonuses: () => minus });
+        combat.update(0.01, player, { ...idle, castPressed: true });
+        for (let i = 0; i < 30; i++) combat.update(0.02, player, idle);
+        expect(frozen).toEqual([]);
+    });
+
     it("gives no magic XP for a splash", () => {
         const { skills, granted, ledger } = castAt(scripted(0.999));
         expect(skills.xp("magic")).toBe(0);
@@ -902,7 +948,7 @@ describe("OSRS damage from the player", () => {
         noRunes.combat.update(0.01, player, { ...idle, castPressed: true });
         expect(noRunes.combat.arrows).toHaveLength(0);
         expect(noRunes.failures[0]).toMatch(/runes/);
-        expect(SPELLS).toHaveLength(20);
+        expect(SPELLS).toHaveLength(23);
     });
 
     it("uses one arrow per shot and cannot fire without ammunition", () => {

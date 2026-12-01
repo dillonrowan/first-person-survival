@@ -142,15 +142,38 @@ const RANGED: Record<Tier, Loadout> = {
 const scaled = (base: Record<Tier, Loadout>, change: (l: Loadout, t: Tier) => Partial<Loadout>): Record<Tier, Loadout> =>
     Object.fromEntries(TIERS.map((t) => [t, { ...base[t], ...change(base[t], t) }])) as Record<Tier, Loadout>;
 
-/** In the Wilderness the wiki's bows are the ether bows: Craw's (60) and the Webweaver (70), with no arrows. */
+/**
+ * In the Wilderness the wiki's bows are the ether bows: Craw's (60) and the Webweaver (70), with no
+ * arrows. Against Callisto and Artio the wiki freezes the boss and shoots from range ("a method of
+ * freezing the boss in place is strongly recommended"): Entangle from 79 Magic, Snare below. The
+ * wiki keeps the magic attack bonus at 0 or more for sure freezes ("bloodbark boots, barrows gloves,
+ * imbued god capes ... and ring of shadows"), so from the recommended step those replace the cape,
+ * gloves, boots and ring.
+ */
+const FREEZE_KIT: Readonly<Record<string, string>> = {
+    "Ava's accumulator": "Imbued Saradomin cape",
+    "Black d'hide vambraces": "Barrows gloves",
+    "Zaryte vambraces": "Barrows gloves",
+    "Mixed hide boots": "Bloodbark boots",
+    "Pegasian boots": "Bloodbark boots",
+    "Archers ring (i)": "Ring of shadows",
+    "Venator ring": "Ring of shadows",
+};
+const withFreezeKit = (gear: string[]) => gear.map((item) => FREEZE_KIT[item] ?? item);
 const WILDY_RANGED: Record<Tier, Loadout> = scaled(RANGED, (l, t) =>
-    t === "recommended"
-        ? { name: "85s with Craw's bow", gear: ["Craw's bow", ...l.gear.slice(2).filter((item) => item !== "Book of Law")] }
-        : t === "above"
-          ? { name: "92s with a Webweaver bow", gear: ["Webweaver bow", ...l.gear.slice(2)] }
-          : t === "max"
-            ? { name: "99s with a Webweaver bow", gear: ["Webweaver bow", ...l.gear.slice(2)] }
-            : {},
+    t === "below"
+        ? { freeze: "snare" }
+        : t === "recommended"
+          ? {
+                name: "85s with Craw's bow",
+                gear: withFreezeKit(["Craw's bow", ...l.gear.slice(2).filter((item) => item !== "Book of Law")]),
+                freeze: "entangle",
+            }
+          : t === "above"
+            ? { name: "92s with a Webweaver bow", gear: withFreezeKit(["Webweaver bow", ...l.gear.slice(2)]), freeze: "entangle" }
+            : t === "max"
+              ? { name: "99s with a Webweaver bow", gear: withFreezeKit(["Webweaver bow", ...l.gear.slice(2)]), freeze: "entangle" }
+              : {},
 );
 
 /** Vet'ion and Calvar'ion take crush: the wiki's weapons are maces and hammers. */
@@ -226,11 +249,11 @@ export const BOSS_SETUPS: readonly BossSetup[] = [
     },
     {
         // The swipe is 35-55, halved by the prayer; traps after each roar; the knockback orb.
-        spec: { id: 6609, name: "Callisto", wilderness: true, minHit: { melee: 35 }, throughPrayer: { melee: { share: 0.5 } }, hazardDps: 1 },
+        spec: { id: 6609, name: "Callisto", wilderness: true, sureFreezes: "first", minHit: { melee: 35 }, throughPrayer: { melee: { share: 0.5 } }, hazardDps: 1 },
         tiers: WILDY_RANGED,
     },
     {
-        spec: { id: 11992, name: "Artio", wilderness: true, minHit: { melee: 15 }, throughPrayer: { melee: { share: 0.5 } }, hazardDps: 0.7 },
+        spec: { id: 11992, name: "Artio", wilderness: true, sureFreezes: "every", minHit: { melee: 15 }, throughPrayer: { melee: { share: 0.5 } }, hazardDps: 0.7 },
         tiers: scaled(WILDY_RANGED, (_, t) => (t === "recommended" ? { name: "80s with Craw's bow", levels: lv(80, 80, 74, 70) } : {})),
     },
     {

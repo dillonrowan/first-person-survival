@@ -328,8 +328,9 @@ export function rollHit(
             roll = low + Math.floor(random() * (max - 2 * low + 1));
             out.maxHit = roll === max - low;
         } else {
-            roll = Math.max(1, Math.floor(random() * (max + 1)));
-            out.maxHit = roll === max;
+            // A spell with no damage (Bind) lands for 0.
+            roll = max > 0 ? Math.max(1, Math.floor(random() * (max + 1))) : 0;
+            out.maxHit = max > 0 && roll === max;
         }
         if (plan.tripleChance > 0 && random() < plan.tripleChance) roll *= 3;
         out.damage = roll + flat;

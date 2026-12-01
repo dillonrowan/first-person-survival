@@ -77,6 +77,10 @@ export interface CombatTarget {
     readonly canParry?: boolean;
     /** An NPC's name and size (tiles along a side), for weapon passives. */
     readonly appearance?: { readonly name: string; readonly size: number };
+    /** A binding spell landed: hold it in place for `seconds`. Returns whether the freeze took. */
+    freeze?(seconds: number): boolean;
+    /** The next freeze on it lands whatever the roll (Callisto's first). */
+    readonly freezeSure?: boolean;
     /**
      * A hit driving the target along (dirX, dirY). `hitPow` is the move's HitPow: physics props
      * scale their push by it (spec 19), NPCs their shove and how far a killing blow throws them.
@@ -450,6 +454,7 @@ export class PlayerCombat {
                 builtInSpell: !!staff,
             },
             ...(spell ? { spellXp: spell.xp } : {}),
+            ...(spell?.freezeTicks ? { freezeSeconds: spell.freezeTicks * TICK_SECONDS, magicBonus: bonuses.magic } : {}),
             ...(poisonSeverity > 0
                 ? { poisonSeverity, poisonChance: kind === "melee" ? WEAPON_POISON_CHANCE.melee : WEAPON_POISON_CHANCE.ranged }
                 : {}),
@@ -482,6 +487,12 @@ export class PlayerCombat {
             attack.passive?.rangedLevel ?? 0,
             this.random,
         );
+        // A binding spell on a target whose freeze always lands (Callisto's first, Artio's) cannot
+        // splash, if the gear's magic attack bonus is 0 or more [wiki].
+        if (attack.freezeSeconds && target.freezeSure && (attack.magicBonus ?? 0) >= 0 && !rolled.success) {
+            rolled.success = true;
+            rolled.damage = attack.maxHit > 0 ? Math.max(1, Math.floor(this.random() * (attack.maxHit + 1))) : 0;
+        }
         const success = rolled.success;
         const base = rolled.damage;
         const multiplier = clamp(attack.rate * extra, 0, tuning.osrsMaxDamageMultiplier);
@@ -514,12 +525,19 @@ export class PlayerCombat {
         ) {
             result.poisoned = true;
         }
+        // A binding spell that lands holds the target (not one already frozen, immune or unfreezable).
+        if (attack.freezeSeconds && success && !target.combatant.dead && target.freeze?.(attack.freezeSeconds)) {
+            result.frozen = true;
+        }
         const dealt = Math.min(amount, before);
         if (attack.kind === "magic") {
-            // Magic XP comes from the cast as soon as the spell does damage; a splash gives none.
-            if (dealt > 0) {
+            // Magic XP comes from the cast as soon as the spell does damage, or a binding spell lands;
+            // a splash gives none.
+            if (dealt > 0 || (success && attack.freezeSeconds)) {
                 const gains = xpForDamage(attack.style, dealt, attack.spellXp);
-                this.onXp?.(gains, this.skills.addXp(gains));
+                // Granted whether or not anything listens (onXp?.(…, addXp()) would skip addXp).
+                const ups = this.skills.addXp(gains);
+                this.onXp?.(gains, ups);
             }
         } else {
             // Melee and ranged XP is banked on the target and paid when it dies, for the damage dealt.

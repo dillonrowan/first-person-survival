@@ -91,8 +91,8 @@ describe("Spellbook", () => {
         expect(new Spellbook(storage).castable(1)).toBeUndefined();
     });
 
-    it("has the 20 standard spells in level order", () => {
-        expect(SPELLS).toHaveLength(20);
+    it("has the 20 elemental and 3 binding spells in level order", () => {
+        expect(SPELLS).toHaveLength(23);
         expect(SPELLS.map((s) => s.level)).toEqual([...SPELLS.map((s) => s.level)].sort((a, b) => a - b));
         expect(SPELLS.find((s) => s.id === "earth-surge")!.xp).toBe(48.2);
         expect(SPELLS.find((s) => s.id === "fire-bolt")!.runes).toEqual([

@@ -53,6 +53,8 @@ export type DamageResult = {
     poisoned?: boolean;
     /** An enchanted bolt's effect went off (Passives.ts BoltName). */
     bolt?: string;
+    /** A binding spell froze the target. */
+    frozen?: boolean;
     /** The target took the blow, which did nothing, on its guard or parried it (shoving back). */
     defence?: "guard" | "parry";
 };

@@ -200,6 +200,54 @@ describe("Callisto's fight", () => {
     });
 });
 
+describe("freezes on Callisto", () => {
+    it("hold him in place while he still attacks, then leave him immune for 3 s", async () => {
+        const { npcs, callisto, fight } = await den();
+        run(npcs, 0.2, playerAt(3359.5, 10335.5));
+        expect(fight.freezeSure).toBe(true);
+        expect(callisto.freeze(14.4)).toBe(true);
+        expect(fight.freezeSure).toBe(false);
+        const { x, y } = callisto.body;
+        // The player stands 6 tiles off: frozen, he stays put but keeps attacking from range.
+        const away = playerAt(x, y - 6);
+        const struck = run(npcs, 10, away);
+        expect(Math.hypot(callisto.body.x - x, callisto.body.y - y)).toBeLessThan(0.01);
+        expect(struck.length).toBeGreaterThan(0);
+        expect(struck).not.toContain("melee");
+        expect(callisto.freeze(5)).toBe(false); // already frozen
+        run(npcs, 4.6, away);
+        expect(callisto.frozenFor).toBe(0);
+        expect(callisto.freezeImmuneFor).toBeGreaterThan(0);
+        expect(callisto.freeze(5)).toBe(false); // immune
+        run(npcs, 3.1, away);
+        expect(callisto.freeze(5)).toBe(true);
+    });
+
+    it("are broken by his roar", async () => {
+        const { npcs, callisto, roars } = await den();
+        const player = playerAt(3359.5, 10335.5);
+        run(npcs, 0.2, player);
+        callisto.freeze(14.4);
+        callisto.combatant.health = 650;
+        run(npcs, 6, player, () => roars.length > 0);
+        expect(roars).toEqual(["Callisto"]);
+        expect(callisto.frozenFor).toBe(0);
+        expect(callisto.freezeImmuneFor).toBeGreaterThan(0);
+    });
+
+    it("do not hold a monster with full freeze resistance, and hold a resistant one shorter", async () => {
+        const { callisto } = await den();
+        const stats = callisto.combatStats as { freezeResistance?: number };
+        stats.freezeResistance = 50;
+        expect(callisto.freeze(10)).toBe(true);
+        expect(callisto.frozenFor).toBeCloseTo(5);
+        callisto.unfreeze();
+        callisto.freezeImmuneFor = 0;
+        stats.freezeResistance = 100;
+        expect(callisto.freeze(10)).toBe(false);
+    });
+});
+
 describe("Callisto's and Artio's knockback", () => {
     const open = () => 0;
 

@@ -65,6 +65,10 @@ export type PlayerAttack = {
     rate: number;
     style: CombatStyleDef;
     spellXp?: number;
+    /** A binding spell: seconds it holds the target when it lands. */
+    freezeSeconds?: number;
+    /** The gear's magic attack bonus (a sure freeze needs 0 or more [wiki: Callisto/Strategies]). */
+    magicBonus?: number;
     /** Weapon poison severity this attack can apply, and its chance on a damaging hit. */
     poisonSeverity?: number;
     poisonChance?: number;

@@ -335,8 +335,13 @@ with its number in white over a black shadow. They show over the NPC hit, halfwa
 a fixed pixel size, up to four at once in the OSRS slots (middle; 20 px above; 15 px left and right,
 10 px above), for 50 client cycles (1 s). The player's own show near the bottom centre of the screen.
 
-**Spells.** The 20 standard-spellbook combat spells (Wind Strike to Fire Surge) with their OSRS
-level, max hit at unlock, XP and runes; one spell is equipped at a time and costs its runes from the
+**Spells.** The 20 standard-spellbook combat spells (Wind Strike to Fire Surge) and its 3 binding
+spells with their OSRS level, max hit at unlock, XP and runes. A binding spell that lands holds an
+NPC in place for 8 (Bind), 16 (Snare) or 24 (Entangle) ticks: it still turns and attacks what it can
+reach, but does not move, and cannot be frozen again until 5 ticks after the freeze ends; Snare and
+Entangle also hit for up to 2 and 5 `[wiki: Bind, Snare, Entangle, Freeze]`. The wiki's freeze
+resistance shortens the hold (Scurrius 50%) or stops it (100%). The binding spells fly as a green
+orb (their cache graphics are not exported). one spell is equipped at a time and costs its runes from the
 inventory (an elemental staff or wand supplies its element's runes endlessly; the staff of the dead
 keeps them 1 time in 8 and the kodai wand 3 in 20). A powered staff (the tridents, the sanguinesti
 staff, Tumeken's shadow, the accursed, Thammaron's and warped sceptres, the Eye of Ayak, the bone
@@ -996,6 +1001,9 @@ Event 2152 (weapon swoosh) comes 0.15–0.25 s before the impact; that is the vi
   player up to 3 tiles away from the boss and deals 5, 20, 35 or 50 as a wall (for Callisto also
   one of his bear traps) stops them after 3, 2, 1 or 0 tiles; Callisto's then holds them 1.2 s
   `[design]`. Their swipe never lands for less than its min hit (Callisto 35, Artio 15) [wiki].
+  With a magic attack bonus of 0 or more, Callisto's first freeze and every freeze on Artio land
+  whatever the roll, and their roar breaks a freeze [wiki: Callisto/Strategies, Artio/Strategies];
+  Scurrius breaks free when he runs to his food or to the middle.
   Vet'ion's and Calvar'ion's lightning and shield bash are not rolled either: five bolts each hit
   3x3 tiles 1.2 s after their tile glows (the cache graphic's 60 client cycles), 0 to the max hit on
   the centre and to a third of it around `[design]`; the bash hits the tiles under its shadows for

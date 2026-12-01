@@ -168,7 +168,9 @@ Skills are saved in the browser.
   name poison what they hit: a melee hit that deals damage poisons 1 time in 4 (starting at 4, 5
   or 6), an arrow or bolt 1 time in 8 (starting at 2, 3 or 4). Some monsters are immune.
 
-**Spells.** Press `B` for the spellbook: the 20 combat spells from Wind Strike to Fire Surge, locked
+**Spells.** Press `B` for the spellbook: the 20 combat spells from Wind Strike to Fire Surge and
+the binding spells Bind, Snare and Entangle (they hold a monster in place for about 5, 10 or 15
+seconds; it can still hit you if you stay next to it, and some monsters resist), locked
 ones greyed out with their level. Click an unlocked spell to equip it; one is equipped at a time and
 is saved. Press `G` to cast it with any weapon, or `Mouse 2` while holding a staff or wand. Spells
 look as they do in OSRS (the models and animations come from the game cache): you thrust the spell out with both hands
@@ -325,7 +327,9 @@ when you are next to them, crescents across the den when you are not, and now an
 white orb you can sidestep, which throws you three tiles back and hurts more the closer the wall
 behind you is. At two thirds and one third of their health they roar and red bear traps spring up
 across the den; stepping on one hurts and holds you for a few seconds, and in the last third new
-traps come with every attack. Vet'ion (in Vet'ion's Rest) and Calvar'ion (in the Skeletal Tomb)
+traps come with every attack. Freeze them with a binding spell and shoot from out of their reach,
+as the wiki advises: with a magic attack bonus of 0 or more your first freeze on Callisto, and every
+one on Artio, always lands, and their roar breaks it. Vet'ion (in Vet'ion's Rest) and Calvar'ion (in the Skeletal Tomb)
 attack as soon as you walk in too. They call lightning onto five tiles at a time, one on or next to
 yours; each tile glows before its bolt strikes it and the tiles around it, so step off. Stand next
 to them and now and then they shield bash: get out of the shadows on the floor, or you are hit and

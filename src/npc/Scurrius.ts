@@ -207,6 +207,7 @@ export class ScurriusFight implements NpcBehaviour {
             this.idleSeq = undefined;
             this.goal = { ...ARENA_CENTRE, run: true };
             npc.attacker.interrupt();
+            npc.unfreeze();
         } else if (this.mode === "fighting") {
             const at = EAT_AT.find((t) => f <= t && !this.ate.has(t));
             if (at !== undefined && f > LAST_PHASE_AT) {
@@ -243,6 +244,8 @@ export class ScurriusFight implements NpcBehaviour {
         this.idleSeq = undefined;
         this.goal = { x: pile.x, y: pile.y, run: true, faceX: pile.pileX - pile.x, faceY: pile.pileY - pile.y };
         npc.attacker.interrupt();
+        // "He will break free of any binds in the process" [wiki].
+        npc.unfreeze();
         this.world.say?.("Scurrius scurries off to feed!");
     }
 

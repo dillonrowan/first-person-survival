@@ -10,11 +10,11 @@ describe("spellRows", () => {
         expect(rows.find((r) => r.selected)?.id).toBe("wind-strike");
     });
 
-    it("unlocks eight spells at Magic 35 and marks the equipped one", () => {
+    it("unlocks nine spells at Magic 35 (eight elemental and Bind) and marks the equipped one", () => {
         const book = new Spellbook();
         book.equip("fire-bolt", 35);
         const rows = spellRows(book, 35);
-        expect(rows.filter((r) => !r.locked)).toHaveLength(8);
+        expect(rows.filter((r) => !r.locked)).toHaveLength(9);
         expect(rows.find((r) => r.selected)?.id).toBe("fire-bolt");
     });
 

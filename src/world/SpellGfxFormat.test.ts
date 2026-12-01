@@ -28,8 +28,8 @@ describe("spell graphic files", () => {
         expect(gfx.frames[0].opaque.indices.length).toBe(0);
     });
 
-    it("name graphics for every combat spell", () => {
-        for (const spell of SPELLS) {
+    it("name graphics for every elemental combat spell (binding spells fly as a plain orb)", () => {
+        for (const spell of SPELLS.filter((s) => !s.freezeTicks)) {
             expect(SPELL_GRAPHICS[spell.id], spell.id).toBeDefined();
         }
     });
