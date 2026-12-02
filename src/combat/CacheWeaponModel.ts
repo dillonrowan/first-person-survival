@@ -7,7 +7,7 @@ import { BowString } from "./BowString";
 import { CrossbowRig, magazineFaces, stringFaces } from "./CrossbowRig";
 
 /** RS units (y down, z south) to tiles in three.js axes, as the world vertex shader does. */
-const toThree = ([x, y, z]: readonly number[]) =>
+export const toThree = ([x, y, z]: readonly number[]) =>
     new THREE.Vector3(x, -y, -z).divideScalar(RS_UNITS_PER_TILE);
 
 /**

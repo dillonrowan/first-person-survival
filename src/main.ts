@@ -45,6 +45,8 @@ import { HitFeel, StunFeel, impactStrength } from "./combat/HitFeel";
 import { CombatTarget, PlayerCombat } from "./combat/PlayerCombat";
 import { tuning } from "./combat/tuning";
 import { WeaponView } from "./combat/WeaponView";
+import { createCacheShieldModel } from "./combat/CacheShieldModel";
+import { ShieldView } from "./combat/ShieldView";
 import type { BodySource } from "./physics/Bodies";
 import { CombatHud } from "./ui/CombatHud";
 import { EnemyHealthBars } from "./ui/EnemyHealthBars";
@@ -76,6 +78,7 @@ import { SpellbookPanel } from "./ui/SpellbookPanel";
 import { WorldMap } from "./ui/WorldMap";
 import "./style.css";
 import { NpcManifest, decodeNpcModel } from "./world/NpcFormat";
+import type { CacheShieldInfo } from "./world/CacheShieldFormat";
 import { WorldInteractives } from "./world/Interactives";
 import { PropInstance, WorldProps } from "./world/Props";
 import { fallDamage } from "./physics/ImpactDamage";
@@ -410,7 +413,6 @@ async function main(): Promise<void> {
         skills,
         spellbook,
         items,
-        () => items.equipment.get("shield")?.id,
     );
     // The prayer book, saving its quick prayers; worn items' prayer bonus slows the drain.
     combat.prayers = new PlayerPrayers(skills, browserStorage());
@@ -459,6 +461,19 @@ async function main(): Promise<void> {
             })();
         },
     );
+    /** Worn shields from the cache, by item id. */
+    const shieldInfos = new Map<number, CacheShieldInfo>();
+    void fetch(`${WORLD_URL}cache-shields.json`)
+        .then((response) => {
+            if (!response.ok) throw new Error(`cache-shields.json: HTTP ${response.status}`);
+            return response.json() as Promise<CacheShieldInfo[]>;
+        })
+        .then((list) => list.forEach((info) => shieldInfos.set(info.cacheId, info)))
+        .catch((error: unknown) => console.warn("cache-shields.json could not be loaded: shields are not drawn", error));
+    const shieldView = new ShieldView(camera, avatar.viewFrame, (cacheId) => {
+        const info = shieldInfos.get(cacheId);
+        return info && loadItemModel(info.file).then((data) => createCacheShieldModel(info, data, materials));
+    });
     const weaponMenuElement = document.getElementById("weapon-menu")!;
     /** Wields the first inventory slot holding this item, or says where it went. */
     const wieldItem = (id: number) => {
@@ -570,7 +585,7 @@ async function main(): Promise<void> {
             spellEffects.play(graphics.cast, atHands, 0, CAST_VIEW_SCALE);
         }
     };
-    combat.onStruck = ({ outcome, style, shielded, damage, missed, poisoned, spell, knocked, breath }) => {
+    combat.onStruck = ({ outcome, style, shielded, damage, missed, poisoned, spell, knocked, breath, shield }) => {
         if (knocked) {
             ui.showMessage(knocked === "down" ? "You're knocked down!" : "You're knocked back!");
             // Thrown off their feet, the player's head snaps about and the view sways while they lie there.
@@ -592,13 +607,24 @@ async function main(): Promise<void> {
                 );
             }
         } else if (outcome === "parried") {
-            // A blow (an NPC's strike or its blow back from a parry) taken on the held weapon.
-            ui.showMessage("Parried!");
-            weaponView.clash(1);
-            if (damage > 0) {
-                // Some of a blow that would have landed gets through the block.
-                combatHud.showDamage(damage, false);
-                hitsplats.addPlayer("damage", damage);
+            if (shield) {
+                shieldView.clash(1);
+                ui.showMessage(shield.negated ? "Your shield takes the whole blow!" : "Blocked!");
+                if (damage > 0) {
+                    combatHud.showDamage(damage, false);
+                    hitsplats.addPlayer("damage", damage);
+                } else {
+                    hitsplats.addPlayer("block", 0);
+                }
+            } else {
+                // A blow (an NPC's strike or its blow back from a parry) taken on the held weapon.
+                ui.showMessage("Parried!");
+                weaponView.clash(1);
+                if (damage > 0) {
+                    // Some of a blow that would have landed gets through the block.
+                    combatHud.showDamage(damage, false);
+                    hitsplats.addPlayer("damage", damage);
+                }
             }
         }
     };
@@ -1090,7 +1116,7 @@ async function main(): Promise<void> {
         Object.assign(window, {
             game: {
                 renderer, scene, camera, world, player, npcs, props, cameraRig, avatar, interaction, interactives, combat, tuning, worldMap,
-                skills, spellbook, items, db: itemDb, itemIcons, groundItems, sidePanel, hitsplats, spellEffects,
+                skills, spellbook, items, db: itemDb, itemIcons, groundItems, sidePanel, hitsplats, spellEffects, shieldView, npcProjectiles,
                 clock: skilling.clock, skillLocs: skilling.skillLocs, fishingSpots: skilling.fishingSpots, skillSystem, skillsData: skilling.data,
                 /** game.give("Bronze axe") */
                 give: (name: string, qty = 1) => {
@@ -1408,11 +1434,16 @@ async function main(): Promise<void> {
         arrowView.update(combat.arrows, (out) => weaponView.launchPoint(out));
         const melee = combat.melee;
         avatar.setKick(kickSample(combat.kick.elapsed, combat.kick.low));
+        const engaged =
+            !!(melee.swing || melee.chargedMove || melee.lodged) ||
+            combat.blocking ||
+            combat.kick.active ||
+            combat.bow.poseProgress > 0;
         avatar.update(
             dt,
             player,
             cameraRig.mode,
-            !!(melee.swing || melee.chargedMove || melee.lodged) || combat.blocking || combat.kick.active || combat.bow.poseProgress > 0,
+            engaged,
         );
         weaponView.setSkillSwing(skillSystem.swingPhase());
         // Picking a pocket: the held item is put away, the view glances down and leans in.
@@ -1432,7 +1463,13 @@ async function main(): Promise<void> {
                 slide: combat.crossbow.magazineSlide,
                 loading: combat.crossbow.refill.next,
             },
-            blocking: combat.blocking,
+            blocking: combat.blocking && !combat.holdsShield,
+        });
+        shieldView.update(combat.holdsShield ? combat.wornShield?.id : undefined, cameraRig.mode, player.ready && !player.flying, {
+            dt,
+            blocking: combat.blocking && combat.holdsShield,
+            engaged,
+            lowered: thiefLook.stow,
         });
         {
             // The fishing line leaves the rod tip; a caught fish lands at the body's chest (below
@@ -1452,8 +1489,8 @@ async function main(): Promise<void> {
                     : combat.weapon.family === "crossbow"
                       ? 0
                       : combat.melee.chargeProgress,
-            shieldName: combat.shield?.name,
-            shieldActive: combat.shieldActive,
+            shieldName: combat.wornShield?.name,
+            shieldActive: combat.holdsShield,
             healthText: `${Math.ceil(combat.combatant.health)} / ${combat.combatant.maxHealth}`,
             poisoned: combat.combatant.poison.active,
             prayer: skills.level("prayer") > 0 ? skills.current("prayer") / skills.level("prayer") : 0,
@@ -1492,7 +1529,7 @@ async function main(): Promise<void> {
                 avatar.reachRightHand(grip, cameraRig.mode === "first" ? camera : avatar.viewFrame);
             }
             // Third person: the free hand guards and counters the swing; either view: it casts.
-            const offHand = weaponView.offHandPoint(new THREE.Vector3());
+            const offHand = shieldView.gripPoint(new THREE.Vector3()) ?? weaponView.offHandPoint(new THREE.Vector3());
             if (offHand) {
                 avatar.reachLeftHand(offHand);
             }

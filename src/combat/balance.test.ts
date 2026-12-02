@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import type { ItemInfo } from "../world/ItemFormat";
 import type { NpcAppearanceInfo } from "../world/NpcFormat";
+import { isBlockingShield } from "../world/CacheShieldFormat";
 import { type FightEstimate, type NpcInfo, estimateFight } from "./Balance";
-import { BOSS_SETUPS, TIERS, type Tier } from "./BalanceSetups";
+import { BOSS_SETUPS, SHIELD_BLOCK_SETUPS, TIERS, type Tier } from "./BalanceSetups";
 
 // The exported items and NPCs (public/world, committed): the same numbers the game fights with.
 const world = (file: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/world/${file}`, import.meta.url)), "utf8"));
@@ -49,4 +50,20 @@ describe.each(BOSS_SETUPS.map((s) => [s.spec.name, s] as const))("%s", (_, setup
         expect(fights.max.damageTaken).toBeLessThan(fights.recommended.damageTaken * 0.6);
         expect(fights.max.margin).toBeGreaterThan(1);
     });
+});
+
+it("shield block setups use real items, blocking shields, and one-handed weapons", () => {
+    for (const setup of SHIELD_BLOCK_SETUPS) {
+        for (const loadout of [setup.starter, setup.shielded]) {
+            for (const name of loadout.gear) {
+                expect(items.has(name), `${setup.name} ${loadout.name}: ${name}`).toBe(true);
+            }
+        }
+        const shieldName = setup.shielded.gear.find((name) => items.get(name)?.slot === "shield");
+        expect(shieldName, `${setup.name} has an off-hand shield`).toBeDefined();
+        expect(isBlockingShield(shieldName!), `${setup.name} shield is blockable`).toBe(true);
+        const weaponName = setup.shielded.gear.find((name) => items.get(name)?.slot === "weapon");
+        expect(weaponName, `${setup.name} has a weapon`).toBeDefined();
+        expect(items.get(weaponName!)?.twoHanded, `${setup.name} weapon is one-handed`).toBeUndefined();
+    }
 });

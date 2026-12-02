@@ -18,6 +18,7 @@
         "fetch-wiki-items": "tsx tools/world-export/fetch-wiki-items.ts",
         "fetch-wiki-skills": "tsx tools/world-export/fetch-wiki-skills.ts",
         "export-cache-weapons": "tsx tools/world-export/export-cache-weapons.ts",
+        "export-cache-shields": "tsx tools/world-export/export-cache-shields.ts",
         "export-hitsplats": "tsx tools/world-export/export-hitsplats.ts",
         "export-prayer-icons": "tsx tools/world-export/export-prayer-icons.ts",
         "export-spells": "tsx tools/world-export/export-spells.ts",

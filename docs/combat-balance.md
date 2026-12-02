@@ -34,6 +34,7 @@ this file is about tuning them.
 | Combat styles (+3 accurate, aggressive or defensive; rapid; longrange) | Wiki | `src/combat/CombatStyles.ts` | Edit the file |
 | Prayers: boosts, drain, levels | Wiki | `src/combat/Prayers.ts` `PRAYERS` | Edit the file |
 | Potions: boosts, restores, antifire | Wiki | `src/items/Potions.ts` `POTIONS` | Edit the file |
+| Shield negate chance and damage cut | `[design]`: 25% maximum at +80 relevant shield defence `[wiki: Armour/Highest bonuses]` | `src/combat/tuning.ts`: `shieldNegateMax`, `shieldNegateFullBonus`, `blockDamageShare` | Change only with the shield tests |
 | Spells: max hit, level, runes, freeze length | Wiki | `src/combat/Spells.ts` | Edit the file |
 | NPC levels, bonuses, max hits, attack speed, attributes (dragon, demon...), freeze resistance | Cache NPC stats and params, with gaps filled from the wiki's Bucket data, `tools/world-export/data/npc-attacks-wiki.json` (`npm run fetch-wiki-attacks`; combined by `tools/world-export/NpcCombatStats.ts`) | `public/world/npcs.json` `appearances[].combat` | `npm run export-world -- --npc-data-only`. Ask first. |
 | NPC attack rules the wiki data doesn't encode (pick weights, ranges, projectiles) | `tools/world-export/data/npc-attack-overrides.ts` | `npcs.json` `attackStyles` | Same NPC export |
@@ -82,6 +83,7 @@ directions from the same functions the game uses: `Osrs.ts`, `Passives.ts`, `Pra
 What the model assumes:
 - Average aim, with a hit-zone factor of 1.
 - The player never dodges projectiles or blocks a blow.
+- Shield blocking is outside the model; it is tested in game by `tests/shield-block.spec.ts`.
 - The player steps off 75% of marked tiles (`HAZARD_DODGE`).
 - When the prayer points run out, the rest of the fight is unprotected.
 
@@ -185,6 +187,26 @@ To add a boss to the bot, add these entries to the spec:
 - `STARTS`: where the player starts, and which protection prayer it begins with.
 - `FORMS`: every NPC id the boss becomes.
 - `MINIONS`: minion NPC ids.
+
+### Shield block bot: `tests/shield-block.spec.ts`
+
+The shield bot exercises real strikes in the game. `MODE=duel` compares an unraised Elysian control
+with bronze and Elysian blocks against each tested attack phase; it checks the negate probability,
+30% damage cut, front-facing coverage, expected attack types, tile damage and the observed negate
+rate. `MODE=fight` compares starter-with-block, shielded-without-block and shielded-with-block
+fights; the starter must not win, shielded setups marked `mustWin` must win, and blocking must lower
+attack damage per second.
+
+```
+SHIELD_BLOCK=1 MODE=duel npx playwright test tests/shield-block.spec.ts --reporter=list > shield-duel.txt 2>&1
+SHIELD_BLOCK=1 MODE=fight npx playwright test tests/shield-block.spec.ts --reporter=list > shield-fight.txt 2>&1
+```
+
+`BOSS=` filters by name prefix; `MODE=duel,fight` runs both. The full duel run takes about 40
+minutes and the fight run about 90 minutes. Run them separately; each segment and fight prints a
+result line. A failure in the formula, damage cut or excluded knockback checks is a code bug. A
+miss in the rate, coverage or fight comparisons is noisy: rerun that boss alone before changing
+anything. Do not tune the constants or relax thresholds to make a run pass.
 
 ## Recipes
 

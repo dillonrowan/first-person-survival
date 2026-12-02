@@ -14,9 +14,10 @@ import { HIT_CLIP_IMPACT } from "../npc/HitClips";
 import { applyDrain } from "../npc/NpcHitEffects";
 import { BREATH_EFFECT_CHANCE, type DragonBreath, SHOCK_DRAIN, breathMax, dragonfireMax } from "../npc/NpcSpells";
 import type { ShieldDef } from "./Shields";
-import { SHIELDS } from "./Shields";
+import { SHIELDS, shieldNegateChance } from "./Shields";
 import type { DefenceType, NpcCombatStats } from "../world/NpcFormat";
-import { CombatGear, NO_GEAR } from "./Equipment";
+import { CombatGear, NO_GEAR, type WornShield } from "./Equipment";
+import { isBlockingShield } from "../world/CacheShieldFormat";
 import { MAGIC_STYLE, MELEE_STYLES, XpGains, stylesFor, xpForDamage } from "./CombatStyles";
 import type { CombatStyleDef } from "./CombatStyles";
 import {
@@ -165,6 +166,11 @@ export type StrikeReport = {
     /** The dragon breath it was (IncomingStrike.breath), and the effect its hit brought. */
     breath?: DragonBreath;
     breathEffect?: NonNullable<DragonBreath["effect"]>;
+    /**
+     * A raised shield took it (outcome "parried"): whether it negated the blow outright, the negate chance it
+     * had, the attack type that chance was for, and, when not negated, the damage before the block cut.
+     */
+    shield?: { negated: boolean; chance: number; type: DefenceType; rolled?: number };
 };
 
 /** What the player needs to know about an incoming NPC strike. */
@@ -277,7 +283,7 @@ export class PlayerCombat {
         if (this.shieldOverride) {
             return this.shieldOverride;
         }
-        const id = this.shieldItemId();
+        const id = this.gear.wornShield()?.id;
         return id === undefined ? undefined : SHIELDS.find((s) => s.cacheId === id);
     }
 
@@ -304,7 +310,6 @@ export class PlayerCombat {
         readonly skills: PlayerSkills = new PlayerSkills(),
         readonly spellbook: Spellbook = new Spellbook(),
         private readonly gear: CombatGear = NO_GEAR,
-        private readonly shieldItemId: () => number | undefined = () => undefined,
     ) {
         this.combatant = new Combatant(skills.level("hitpoints"));
         this.melee = new MeleeController(WEAPONS[0]);
@@ -669,6 +674,17 @@ export class PlayerCombat {
         return !!this.shield && this.weapon.family !== "bow";
     }
 
+    /** The worn shield-slot item when it is a shield that blocks (isBlockingShield), with its own bonuses. */
+    get wornShield(): WornShield | undefined {
+        const worn = this.gear.wornShield();
+        return worn && isBlockingShield(worn.name) ? worn : undefined;
+    }
+
+    /** A shield is on the off hand: one is worn and the weapon leaves a hand free (not a bow). */
+    get holdsShield(): boolean {
+        return !!this.wornShield && this.weapon.family !== "bow";
+    }
+
     /** Cycles weapons by `step` (mouse wheel). Drops any swing in progress. */
     switchWeapon(step: number): void {
         if (step === 0) {
@@ -697,7 +713,8 @@ export class PlayerCombat {
     /**
      * An NPC strike's impact (spec 16.5, 16.8). It lands if the player is within its range in front
      * of the attacker (`inCone`); a parry stance facing the attacker inside the weapon's parry cone
-     * stops it unless it breaks parries. Then OSRS decides: the attacker's attack roll against the
+     * stops a melee blow unless it breaks parries (a raised shield also takes arrows and spells, and
+     * first rolls to negate the blow outright, shieldNegateChance). Then OSRS decides: the attacker's attack roll against the
      * player's defence roll for the style (a miss deals 0 but still shoves and flinches), a damage
      * roll from 0 to the attacker's max hit for the style, scaled by how much of its attack
      * interval has passed. The anti-dragon shield cuts the max hit of dragonfire. The hit pushes the
@@ -712,15 +729,33 @@ export class PlayerCombat {
         const dx = player.x - strike.fromX;
         const dy = player.y - strike.fromY;
         const d = Math.hypot(dx, dy) || 1;
-        // Only a melee blow can be parried: arrows, spells and breath fly past a raised weapon.
-        const guarded =
-            strike.style === "melee" && !strike.breaksParry && this.guardsAgainst(player, strike.fromX, strike.fromY);
+        // A raised weapon takes only melee blows. A raised shield also takes arrows and spells, but not
+        // breath, a curse (it still drains) or a set damage (Callisto's knockback).
+        const shield = this.holdsShield ? this.wornShield : undefined;
+        const meleeGuardable = strike.style === "melee" && !strike.breaksParry;
+        const shieldable =
+            !!shield &&
+            (meleeGuardable ||
+                ((strike.style === "ranged" || strike.style === "magic") && strike.spell !== "curse" && strike.damage === undefined));
+        const guarded = (shield ? shieldable : meleeGuardable) && this.guardsAgainst(player, strike.fromX, strike.fromY);
         const npc = strike.attacker ?? fallbackCombatStats(1);
         // Breath is rolled as magic, against the player's magic defence.
         const accuracy: "melee" | "ranged" | "magic" =
             strike.style === "melee" || strike.style === "ranged" ? strike.style : "magic";
         const defenceType: DefenceType =
             accuracy === "melee" ? npc.meleeType : accuracy === "ranged" ? "standard" : "magic";
+        // A raised shield may negate the blow before it is rolled at all.
+        const negateChance = guarded && shield ? shieldNegateChance(shield.bonuses, defenceType) : 0;
+        if (guarded && shield && this.random() < negateChance) {
+            const report: StrikeReport = {
+                ...none,
+                outcome: "parried",
+                punch: tuning.punchParrying,
+                shield: { negated: true, chance: negateChance, type: defenceType },
+            };
+            this.onStruck?.(report);
+            return report;
+        }
         const chance = hitChance(
             npcAttackRoll(npc, accuracy),
             playerDefenceRoll(
@@ -771,7 +806,13 @@ export class PlayerCombat {
             // The weapon takes the blow, but one that would have landed still gets some through.
             const through = damage > 0 ? Math.max(1, Math.round(damage * tuning.blockDamageShare)) : 0;
             this.combatant.hurt(through, "none");
-            const report: StrikeReport = { ...none, outcome: "parried", damage: through, punch: tuning.punchParrying };
+            const report: StrikeReport = {
+                ...none,
+                outcome: "parried",
+                damage: through,
+                punch: tuning.punchParrying,
+                ...(shield ? { shield: { negated: false, chance: negateChance, type: defenceType, rolled: damage } } : {}),
+            };
             this.onStruck?.(report);
             return report;
         }
@@ -861,7 +902,10 @@ export class PlayerCombat {
         const dy = player.y - fromY;
         const d = Math.hypot(dx, dy) || 1;
         const facing = (-Math.sin(player.yaw) * -dx + Math.cos(player.yaw) * -dy) / d;
-        return facing >= this.weapon.parryCos;
+        // The held weapon's parry cone; with none (fists), a held shield's. [data: spec 6, "the factor comes
+        // from the held weapon first. If there is no weapon, it comes from the shield"]
+        const cos = this.weapon.parryCos <= 1 || !this.holdsShield ? this.weapon.parryCos : tuning.shieldParryCos;
+        return facing >= cos;
     }
 
     update(dt: number, player: CombatPlayer, input: CombatInput): HitReport[] {

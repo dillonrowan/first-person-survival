@@ -91,11 +91,12 @@ to any level from 1 to 99.
 - Crossbow: ranged attacks with no draw to hold; it reloads between shots and reaches as far as a
   longbow.
 
-Hold `Mouse 2` to block during melee. Blocking can stop or weaken incoming melee attacks and can
-leave the attacker exposed to a follow-up. A blocked blow that would have hit you still deals about
-a third of its damage (at least 1); one that would have done 0 does nothing. Weapon reach, speed, damage, and parry behavior vary by
-weapon. Arrows, spells and dragon breath cannot be blocked. A staff or wand cannot parry: `Mouse 2`
-casts with it instead.
+Hold `Mouse 2` between swings to block during melee. With a blocking shield, frontal melee blows,
+arrows and damaging spells have up to a 25% chance to be negated outright, scaling with the shield's
+defence bonus (full chance at 80). Otherwise accuracy and protection prayer resolve normally, then
+30% of positive damage (at least 1) gets through. Without a shield, blocking covers melee only.
+Dragon breath, curses, fixed-damage attacks and marked tiles are not blocked. Bows and crossbows
+use `Mouse 2` to aim; staves and wands use it to cast.
 
 
 To use the bow, aim with the mouse, hold the attack button to draw, then release to shoot while
@@ -205,7 +206,7 @@ weapon, body, shield, legs, hands, feet and ring, with the total bonuses), **Ski
   a potion) or close the panel, aim at something (a range, a furnace, a patch, ruins) and press `E`.
   `Esc` or `Tab` cancels.
 - Items have skill requirements (a message says what is missing), and a two-handed weapon takes the
-  shield off. Only weapons are drawn on the player; armour counts for its bonuses only.
+  shield off. Weapons and shields are drawn on the player; other armour counts for its bonuses only.
 - Food heals its OSRS amount; you can eat again after 1.8 seconds. Potions have their OSRS effects
   (boosts, prayer and stat restores, brews, antipoison, antifire) and their own 1.8-second delay.
 - You start with the runes, a bronze sword wielded, arrows in the ammunition slot, and a few spare

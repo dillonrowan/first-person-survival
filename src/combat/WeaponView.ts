@@ -160,21 +160,21 @@ const SHAKE_DECAY = 14;
  * rattles in the grip (tiles, radians of twist), knocked back towards the player (tiles), dying away
  * (1/s). [design]
  */
-const CLASH_RATTLE = 0.01;
-const CLASH_TWIST = 0.07;
-const CLASH_KNOCK = 0.035;
-const CLASH_DECAY = 8;
+export const CLASH_RATTLE = 0.01;
+export const CLASH_TWIST = 0.07;
+export const CLASH_KNOCK = 0.035;
+export const CLASH_DECAY = 8;
 /** Tremble of the blade while a charged power attack is held, tiles. [design] */
 const CHARGE_TREMBLE = 0.004;
 
 /** How far a put-away item drops (tiles), comes back (tiles) and tips back (radians). [design] */
-const LOWER_DROP = 0.55;
+export const LOWER_DROP = 0.55;
 const LOWER_BACK = 0.1;
 const LOWER_TILT = 0.7;
 
 /** Third person: idle this long (seconds), the guard is lowered to an at-ease hold over RELAX_BLEND. [design] */
-const RELAX_AFTER = 2;
-const RELAX_BLEND = 0.6;
+export const RELAX_AFTER = 2;
+export const RELAX_BLEND = 0.6;
 /** Third person: crossfade between body layers, and from a finished swing back to the guard (seconds). [design] */
 const BODY_BLEND = 0.12;
 const BODY_RECOVER = 0.35;

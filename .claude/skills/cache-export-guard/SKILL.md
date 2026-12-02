@@ -1,6 +1,6 @@
 ---
 name: cache-export-guard
-description: Required before running `npm run download-cache`, `export-world`, `export-items` or `export-cache-weapons` (or the scripts behind them, scripts/download-cache.mjs and tools/world-export/export-*.ts), and before suggesting to the user that they run one. These take a long time, use a lot of CPU, RAM and disk, and the exports delete what is already in public/world/. Check whether the existing cache and export already cover the request, and ask the user before running anything.
+description: Required before running `npm run download-cache`, `export-world`, `export-items`, `export-cache-weapons` or `export-cache-shields` (or the scripts behind them, scripts/download-cache.mjs and tools/world-export/export-*.ts), and before suggesting to the user that they run one. These take a long time, use a lot of CPU, RAM and disk, and the exports delete what is already in public/world/. Check whether the existing cache and export already cover the request, and ask the user before running anything.
 ---
 
 # Cache download and export guard
@@ -13,6 +13,7 @@ Downloading the OSRS cache and exporting it take a long time and use a lot of th
 | `npm run export-world`         | Uses up to 16 GB of heap and every CPU core, writes ~1.5 GB, and **runs `rm -rf public/world/` first**, which also deletes `items.json`, `items/`, `cache-weapons.json` and `cache-weapons/` |
 | `npm run export-items`         | Uses up to 8 GB of heap; deletes and rewrites `public/world/items/` and `items.json`                                                                                                         |
 | `npm run export-cache-weapons` | Deletes and rewrites `public/world/cache-weapons/` and `cache-weapons.json`                                                                                                                  |
+| `npm run export-cache-shields` | Deletes and rewrites `public/world/cache-shields/` and `cache-shields.json`                                                                                                                  |
 
 **Never run any of these without the user's explicit yes in the current conversation.** That
 applies even if you were asked to "re-export", if a plan file lists the step, or if the user
@@ -29,6 +30,7 @@ Before checking anything, write down which exported data the task depends on:
 - **Ground items**: `ground-items.json`, the `groundItems` field of `world.json`
 - **Items** (inventory icons, item info, food): `items.json`, `items/`
 - **Weapon menu models**: `cache-weapons.json`, `cache-weapons/`
+- **Shield models**: `cache-shields.json`, `cache-shields/`
 - **Only the cache** (e.g. tests in `tools/world-export/*.test.ts` that decode it, `list-npc-seqs.ts`): `cache/`
 
 Many tasks need none of these. Game code, UI, tests that mock data, and docs work on the
@@ -49,7 +51,7 @@ side effects:
 - whether `cache/` is complete and which revision and OpenRS2 id it holds
 - `world.json`'s format against `WORLD_FORMAT_VERSION`, its source revision, region count and bounds, NPC and ground item counts
 - `npcs.json`'s format against `NPC_FORMAT_VERSION`
-- whether `items.json` and `cache-weapons.json` exist and how many entries they hold
+- whether `items.json`, `cache-weapons.json` and `cache-shields.json` exist and how many entries they hold
 - uncommitted changes to `public/world/` (it is tracked in git)
 - any export or download that is already running
 
@@ -94,7 +96,8 @@ If something really is missing, choose the cheapest command that fixes it:
 | Map of one area for a quick check                           | `npm run export-world -- --area x1,y1,x2,y2` (still wipes everything else in `public/world/`; say so)                          |
 | Items only                                                  | `npm run export-items`                                                                                                         |
 | Weapon menu only                                            | `npm run export-cache-weapons`                                                                                                 |
-| Whole map                                                   | `npm run export-world`, then `npm run export-cache-weapons` and `npm run export-items`, because the first deletes their output |
+| Shield models only                                          | `npm run export-cache-shields`                                                                                                 |
+| Whole map                                                   | `npm run export-world`, then `npm run export-cache-weapons`, `npm run export-cache-shields` and `npm run export-items`, because the first deletes their output |
 | Interrupted export                                          | `git restore public/world`                                                                                                     |
 | No cache                                                    | `npm run download-cache` (then the export(s) above)                                                                            |
 

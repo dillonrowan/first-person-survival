@@ -1,4 +1,4 @@
-import { CombatGear, RuneCost, sumBonuses } from "../combat/Equipment";
+import { CombatGear, RuneCost, WornShield, sumBonuses } from "../combat/Equipment";
 import { SKILL_NAMES, type PlayerSkills } from "../combat/Skills";
 import { ALL_RUNES, RUNE } from "../combat/Spells";
 import { EQUIP_SLOTS, EquipSlot, EquipmentBonuses, ItemInfo, NO_BONUSES } from "../world/ItemFormat";
@@ -302,6 +302,12 @@ export class PlayerItems implements CombatGear {
             if (!provided.has(c.item)) this.inventory.remove(c.item, c.count);
         }
         this.changed();
+    }
+
+    wornShield(): WornShield | undefined {
+        const shield = this.equipment.get("shield");
+        const info = shield && this.db.get(shield.id);
+        return info ? { id: info.id, name: info.name, bonuses: info.bonuses ?? NO_BONUSES } : undefined;
     }
 
     weaponName(): string | undefined {

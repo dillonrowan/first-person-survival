@@ -1,0 +1,5126 @@
+[
+  {
+    "id": "cache-10352",
+    "cacheId": 10352,
+    "name": "3rd Age kiteshield",
+    "file": "cache-shields/10352.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.019,
+      0.016
+    ],
+    "up": [
+      0.019,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-1199",
+    "cacheId": 1199,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/1199.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-22127",
+    "cacheId": 22127,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22127.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.026
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22129",
+    "cacheId": 22129,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22129.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.001,
+      -0.038
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22131",
+    "cacheId": 22131,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22131.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.002,
+      -0.008
+    ],
+    "up": [
+      0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22133",
+    "cacheId": 22133,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22133.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.006,
+      -0.016
+    ],
+    "up": [
+      -0.006,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22135",
+    "cacheId": 22135,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22135.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.041
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22137",
+    "cacheId": 22137,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22137.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      -0.015,
+      -0.07
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-22139",
+    "cacheId": 22139,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22139.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.015,
+      -0.033
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-22141",
+    "cacheId": 22141,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22141.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.041,
+      0.005
+    ],
+    "up": [
+      -0.041,
+      -0.999,
+      0
+    ]
+  },
+  {
+    "id": "cache-22143",
+    "cacheId": 22143,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22143.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.017,
+      -0.03
+    ],
+    "up": [
+      -0.017,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22145",
+    "cacheId": 22145,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22145.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.003,
+      -0.023
+    ],
+    "up": [
+      -0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22147",
+    "cacheId": 22147,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22147.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.01,
+      -0.038
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22149",
+    "cacheId": 22149,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22149.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.009,
+      -0.036
+    ],
+    "up": [
+      -0.009,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22151",
+    "cacheId": 22151,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22151.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.011,
+      -0.044
+    ],
+    "up": [
+      -0.011,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22153",
+    "cacheId": 22153,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22153.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.051
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-22155",
+    "cacheId": 22155,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22155.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.002,
+      -0.001
+    ],
+    "up": [
+      -0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22157",
+    "cacheId": 22157,
+    "name": "Adamant kiteshield",
+    "file": "cache-shields/22157.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.01,
+      -0.028
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2611",
+    "cacheId": 2611,
+    "name": "Adamant kiteshield (g)",
+    "file": "cache-shields/2611.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-2603",
+    "cacheId": 2603,
+    "name": "Adamant kiteshield (t)",
+    "file": "cache-shields/2603.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-7334",
+    "cacheId": 7334,
+    "name": "Adamant shield (h1)",
+    "file": "cache-shields/7334.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.066,
+      -0.045
+    ],
+    "up": [
+      0.066,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7340",
+    "cacheId": 7340,
+    "name": "Adamant shield (h2)",
+    "file": "cache-shields/7340.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7346",
+    "cacheId": 7346,
+    "name": "Adamant shield (h3)",
+    "file": "cache-shields/7346.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.056,
+      -0.042
+    ],
+    "up": [
+      0.056,
+      -0.998,
+      -0.002
+    ]
+  },
+  {
+    "id": "cache-7352",
+    "cacheId": 7352,
+    "name": "Adamant shield (h4)",
+    "file": "cache-shields/7352.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.064,
+      -0.05
+    ],
+    "up": [
+      0.064,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7358",
+    "cacheId": 7358,
+    "name": "Adamant shield (h5)",
+    "file": "cache-shields/7358.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-1183",
+    "cacheId": 1183,
+    "name": "Adamant sq shield",
+    "file": "cache-shields/1183.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-23197",
+    "cacheId": 23197,
+    "name": "Ancient d'hide shield",
+    "file": "cache-shields/23197.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.012,
+      0.023
+    ],
+    "up": [
+      0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12468",
+    "cacheId": 12468,
+    "name": "Ancient kiteshield",
+    "file": "cache-shields/12468.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-21633",
+    "cacheId": 21633,
+    "name": "Ancient wyvern shield",
+    "file": "cache-shields/21633.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.02
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-21634",
+    "cacheId": 21634,
+    "name": "Ancient wyvern shield",
+    "file": "cache-shields/21634.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.02
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-1540",
+    "cacheId": 1540,
+    "name": "Anti-dragon shield",
+    "file": "cache-shields/1540.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.054,
+      0.031
+    ],
+    "up": [
+      0.054,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11710",
+    "cacheId": 11710,
+    "name": "Anti-dragon shield (nz)",
+    "file": "cache-shields/11710.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.054,
+      0.031
+    ],
+    "up": [
+      0.054,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-31081",
+    "cacheId": 31081,
+    "name": "Antler guard",
+    "file": "cache-shields/31081.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      -0.999,
+      -0.039,
+      0
+    ],
+    "up": [
+      0.039,
+      -0.999,
+      0
+    ]
+  },
+  {
+    "id": "cache-12825",
+    "cacheId": 12825,
+    "name": "Arcane spirit shield",
+    "file": "cache-shields/12825.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.019,
+      0.002
+    ],
+    "up": [
+      -0.019,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-23200",
+    "cacheId": 23200,
+    "name": "Armadyl d'hide shield",
+    "file": "cache-shields/23200.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.011,
+      0.022
+    ],
+    "up": [
+      0.011,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12478",
+    "cacheId": 12478,
+    "name": "Armadyl kiteshield",
+    "file": "cache-shields/12478.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-23203",
+    "cacheId": 23203,
+    "name": "Bandos d'hide shield",
+    "file": "cache-shields/23203.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.012,
+      0.023
+    ],
+    "up": [
+      0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12488",
+    "cacheId": 12488,
+    "name": "Bandos kiteshield",
+    "file": "cache-shields/12488.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-22284",
+    "cacheId": 22284,
+    "name": "Black d'hide shield",
+    "file": "cache-shields/22284.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-34615",
+    "cacheId": 34615,
+    "name": "Black d'hide shield",
+    "file": "cache-shields/22284.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-1195",
+    "cacheId": 1195,
+    "name": "Black kiteshield",
+    "file": "cache-shields/1195.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-2597",
+    "cacheId": 2597,
+    "name": "Black kiteshield (g)",
+    "file": "cache-shields/2597.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-2589",
+    "cacheId": 2589,
+    "name": "Black kiteshield (t)",
+    "file": "cache-shields/2589.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-7332",
+    "cacheId": 7332,
+    "name": "Black shield (h1)",
+    "file": "cache-shields/7332.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.066,
+      -0.045
+    ],
+    "up": [
+      0.066,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7338",
+    "cacheId": 7338,
+    "name": "Black shield (h2)",
+    "file": "cache-shields/7338.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7344",
+    "cacheId": 7344,
+    "name": "Black shield (h3)",
+    "file": "cache-shields/7344.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.056,
+      -0.042
+    ],
+    "up": [
+      0.056,
+      -0.998,
+      -0.002
+    ]
+  },
+  {
+    "id": "cache-7350",
+    "cacheId": 7350,
+    "name": "Black shield (h4)",
+    "file": "cache-shields/7350.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.064,
+      -0.05
+    ],
+    "up": [
+      0.064,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7356",
+    "cacheId": 7356,
+    "name": "Black shield (h5)",
+    "file": "cache-shields/7356.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-1179",
+    "cacheId": 1179,
+    "name": "Black sq shield",
+    "file": "cache-shields/1179.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12831",
+    "cacheId": 12831,
+    "name": "Blessed spirit shield",
+    "file": "cache-shields/12831.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.016,
+      -0.007
+    ],
+    "up": [
+      0.016,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-23642",
+    "cacheId": 23642,
+    "name": "Blessed spirit shield",
+    "file": "cache-shields/12831.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.016,
+      -0.007
+    ],
+    "up": [
+      0.016,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22278",
+    "cacheId": 22278,
+    "name": "Blue d'hide shield",
+    "file": "cache-shields/22278.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-24431",
+    "cacheId": 24431,
+    "name": "Blue gingerbread shield",
+    "file": "cache-shields/24431.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.979,
+      -0.189,
+      -0.077
+    ],
+    "up": [
+      -0.188,
+      -0.982,
+      0.015
+    ]
+  },
+  {
+    "id": "cache-1189",
+    "cacheId": 1189,
+    "name": "Bronze kiteshield",
+    "file": "cache-shields/1189.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12213",
+    "cacheId": 12213,
+    "name": "Bronze kiteshield (g)",
+    "file": "cache-shields/12213.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12223",
+    "cacheId": 12223,
+    "name": "Bronze kiteshield (t)",
+    "file": "cache-shields/12223.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-1173",
+    "cacheId": 1173,
+    "name": "Bronze sq shield",
+    "file": "cache-shields/1173.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6235",
+    "cacheId": 6235,
+    "name": "Broodoo shield",
+    "file": "cache-shields/6235.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6257",
+    "cacheId": 6257,
+    "name": "Broodoo shield",
+    "file": "cache-shields/6257.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6279",
+    "cacheId": 6279,
+    "name": "Broodoo shield",
+    "file": "cache-shields/6279.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6233",
+    "cacheId": 6233,
+    "name": "Broodoo shield (1)",
+    "file": "cache-shields/6233.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6255",
+    "cacheId": 6255,
+    "name": "Broodoo shield (1)",
+    "file": "cache-shields/6255.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6277",
+    "cacheId": 6277,
+    "name": "Broodoo shield (1)",
+    "file": "cache-shields/6277.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6215",
+    "cacheId": 6215,
+    "name": "Broodoo shield (10)",
+    "file": "cache-shields/6215.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6237",
+    "cacheId": 6237,
+    "name": "Broodoo shield (10)",
+    "file": "cache-shields/6237.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6259",
+    "cacheId": 6259,
+    "name": "Broodoo shield (10)",
+    "file": "cache-shields/6259.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6231",
+    "cacheId": 6231,
+    "name": "Broodoo shield (2)",
+    "file": "cache-shields/6231.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6253",
+    "cacheId": 6253,
+    "name": "Broodoo shield (2)",
+    "file": "cache-shields/6253.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6275",
+    "cacheId": 6275,
+    "name": "Broodoo shield (2)",
+    "file": "cache-shields/6275.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6229",
+    "cacheId": 6229,
+    "name": "Broodoo shield (3)",
+    "file": "cache-shields/6229.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6251",
+    "cacheId": 6251,
+    "name": "Broodoo shield (3)",
+    "file": "cache-shields/6251.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6273",
+    "cacheId": 6273,
+    "name": "Broodoo shield (3)",
+    "file": "cache-shields/6273.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6227",
+    "cacheId": 6227,
+    "name": "Broodoo shield (4)",
+    "file": "cache-shields/6227.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6249",
+    "cacheId": 6249,
+    "name": "Broodoo shield (4)",
+    "file": "cache-shields/6249.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6271",
+    "cacheId": 6271,
+    "name": "Broodoo shield (4)",
+    "file": "cache-shields/6271.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6225",
+    "cacheId": 6225,
+    "name": "Broodoo shield (5)",
+    "file": "cache-shields/6225.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6247",
+    "cacheId": 6247,
+    "name": "Broodoo shield (5)",
+    "file": "cache-shields/6247.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6269",
+    "cacheId": 6269,
+    "name": "Broodoo shield (5)",
+    "file": "cache-shields/6269.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6223",
+    "cacheId": 6223,
+    "name": "Broodoo shield (6)",
+    "file": "cache-shields/6223.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6245",
+    "cacheId": 6245,
+    "name": "Broodoo shield (6)",
+    "file": "cache-shields/6245.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6267",
+    "cacheId": 6267,
+    "name": "Broodoo shield (6)",
+    "file": "cache-shields/6267.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6221",
+    "cacheId": 6221,
+    "name": "Broodoo shield (7)",
+    "file": "cache-shields/6221.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6243",
+    "cacheId": 6243,
+    "name": "Broodoo shield (7)",
+    "file": "cache-shields/6243.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6265",
+    "cacheId": 6265,
+    "name": "Broodoo shield (7)",
+    "file": "cache-shields/6265.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6219",
+    "cacheId": 6219,
+    "name": "Broodoo shield (8)",
+    "file": "cache-shields/6219.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6241",
+    "cacheId": 6241,
+    "name": "Broodoo shield (8)",
+    "file": "cache-shields/6241.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6263",
+    "cacheId": 6263,
+    "name": "Broodoo shield (8)",
+    "file": "cache-shields/6263.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6217",
+    "cacheId": 6217,
+    "name": "Broodoo shield (9)",
+    "file": "cache-shields/6217.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6239",
+    "cacheId": 6239,
+    "name": "Broodoo shield (9)",
+    "file": "cache-shields/6239.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6261",
+    "cacheId": 6261,
+    "name": "Broodoo shield (9)",
+    "file": "cache-shields/6261.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.005,
+      0.012
+    ],
+    "up": [
+      0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-20272",
+    "cacheId": 20272,
+    "name": "Cabbage round shield",
+    "file": "cache-shields/20272.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.015,
+      0.02
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-20846",
+    "cacheId": 20846,
+    "name": "Corrupted kiteshield",
+    "file": "cache-shields/20846.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-23991",
+    "cacheId": 23991,
+    "name": "Crystal shield",
+    "file": "cache-shields/23991.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-24127",
+    "cacheId": 24127,
+    "name": "Crystal shield",
+    "file": "cache-shields/23991.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-23993",
+    "cacheId": 23993,
+    "name": "Crystal shield (inactive)",
+    "file": "cache-shields/23993.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4234",
+    "cacheId": 4234,
+    "name": "Crystal shield 1/10",
+    "file": "cache-shields/4234.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11769",
+    "cacheId": 11769,
+    "name": "Crystal shield 1/10 (i)",
+    "file": "cache-shields/11769.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4233",
+    "cacheId": 4233,
+    "name": "Crystal shield 2/10",
+    "file": "cache-shields/4233.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11768",
+    "cacheId": 11768,
+    "name": "Crystal shield 2/10 (i)",
+    "file": "cache-shields/11768.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4232",
+    "cacheId": 4232,
+    "name": "Crystal shield 3/10",
+    "file": "cache-shields/4232.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11767",
+    "cacheId": 11767,
+    "name": "Crystal shield 3/10 (i)",
+    "file": "cache-shields/11767.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4231",
+    "cacheId": 4231,
+    "name": "Crystal shield 4/10",
+    "file": "cache-shields/4231.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11766",
+    "cacheId": 11766,
+    "name": "Crystal shield 4/10 (i)",
+    "file": "cache-shields/11766.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4230",
+    "cacheId": 4230,
+    "name": "Crystal shield 5/10",
+    "file": "cache-shields/4230.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11765",
+    "cacheId": 11765,
+    "name": "Crystal shield 5/10 (i)",
+    "file": "cache-shields/11765.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4229",
+    "cacheId": 4229,
+    "name": "Crystal shield 6/10",
+    "file": "cache-shields/4229.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11764",
+    "cacheId": 11764,
+    "name": "Crystal shield 6/10 (i)",
+    "file": "cache-shields/11764.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4228",
+    "cacheId": 4228,
+    "name": "Crystal shield 7/10",
+    "file": "cache-shields/4228.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11763",
+    "cacheId": 11763,
+    "name": "Crystal shield 7/10 (i)",
+    "file": "cache-shields/11763.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4227",
+    "cacheId": 4227,
+    "name": "Crystal shield 8/10",
+    "file": "cache-shields/4227.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11762",
+    "cacheId": 11762,
+    "name": "Crystal shield 8/10 (i)",
+    "file": "cache-shields/11762.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4226",
+    "cacheId": 4226,
+    "name": "Crystal shield 9/10",
+    "file": "cache-shields/4226.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11761",
+    "cacheId": 11761,
+    "name": "Crystal shield 9/10 (i)",
+    "file": "cache-shields/11761.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4225",
+    "cacheId": 4225,
+    "name": "Crystal shield full",
+    "file": "cache-shields/4225.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11760",
+    "cacheId": 11760,
+    "name": "Crystal shield full (i)",
+    "file": "cache-shields/11760.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4072",
+    "cacheId": 4072,
+    "name": "Decorative shield",
+    "file": "cache-shields/4072.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-4507",
+    "cacheId": 4507,
+    "name": "Decorative shield",
+    "file": "cache-shields/4507.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-4512",
+    "cacheId": 4512,
+    "name": "Decorative shield",
+    "file": "cache-shields/4512.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-24161",
+    "cacheId": 24161,
+    "name": "Decorative shield (l)",
+    "file": "cache-shields/24161.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-8856",
+    "cacheId": 8856,
+    "name": "Defensive shield",
+    "file": "cache-shields/8856.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      0.02
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-21895",
+    "cacheId": 21895,
+    "name": "Dragon kiteshield",
+    "file": "cache-shields/21895.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.003,
+      -0.045
+    ],
+    "up": [
+      0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22244",
+    "cacheId": 22244,
+    "name": "Dragon kiteshield (g)",
+    "file": "cache-shields/22244.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.003,
+      -0.045
+    ],
+    "up": [
+      0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-1187",
+    "cacheId": 1187,
+    "name": "Dragon sq shield",
+    "file": "cache-shields/1187.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.996,
+      0.075,
+      -0.041
+    ],
+    "up": [
+      0.075,
+      -0.997,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-28059",
+    "cacheId": 28059,
+    "name": "Dragon sq shield (cr)",
+    "file": "cache-shields/28059.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.994,
+      0.063,
+      -0.088
+    ],
+    "up": [
+      0.063,
+      -0.998,
+      -0.006
+    ]
+  },
+  {
+    "id": "cache-12418",
+    "cacheId": 12418,
+    "name": "Dragon sq shield (g)",
+    "file": "cache-shields/12418.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.996,
+      0.075,
+      -0.041
+    ],
+    "up": [
+      0.075,
+      -0.997,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-11283",
+    "cacheId": 11283,
+    "name": "Dragonfire shield",
+    "file": "cache-shields/11283.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      -0.029,
+      -0.047
+    ],
+    "up": [
+      -0.029,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-11284",
+    "cacheId": 11284,
+    "name": "Dragonfire shield",
+    "file": "cache-shields/11284.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      -0.029,
+      -0.047
+    ],
+    "up": [
+      -0.029,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-33186",
+    "cacheId": 33186,
+    "name": "Dragonfire shield",
+    "file": "cache-shields/11283.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      -0.029,
+      -0.047
+    ],
+    "up": [
+      -0.029,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-22002",
+    "cacheId": 22002,
+    "name": "Dragonfire ward",
+    "file": "cache-shields/22002.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      0.006
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22003",
+    "cacheId": 22003,
+    "name": "Dragonfire ward",
+    "file": "cache-shields/22003.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      0.006
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2890",
+    "cacheId": 2890,
+    "name": "Elemental shield",
+    "file": "cache-shields/2890.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.003,
+      0.002
+    ],
+    "up": [
+      0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-25985",
+    "cacheId": 25985,
+    "name": "Elidinis' ward",
+    "file": "cache-shields/25985.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.002,
+      -0.017
+    ],
+    "up": [
+      0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-27251",
+    "cacheId": 27251,
+    "name": "Elidinis' ward (f)",
+    "file": "cache-shields/27251.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.001,
+      -0.001
+    ],
+    "up": [
+      -0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-33176",
+    "cacheId": 33176,
+    "name": "Elidinis' ward (f)",
+    "file": "cache-shields/27251.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.001,
+      -0.001
+    ],
+    "up": [
+      -0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-27253",
+    "cacheId": 27253,
+    "name": "Elidinis' ward (or)",
+    "file": "cache-shields/27253.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.001,
+      -0.001
+    ],
+    "up": [
+      -0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12817",
+    "cacheId": 12817,
+    "name": "Elysian spirit shield",
+    "file": "cache-shields/12817.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.037,
+      0
+    ],
+    "up": [
+      0.037,
+      -0.999,
+      0
+    ]
+  },
+  {
+    "id": "cache-13117",
+    "cacheId": 13117,
+    "name": "Falador shield 1",
+    "file": "cache-shields/13117.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.005,
+      -0.003
+    ],
+    "up": [
+      -0.005,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-13118",
+    "cacheId": 13118,
+    "name": "Falador shield 2",
+    "file": "cache-shields/13118.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.003,
+      -0.027
+    ],
+    "up": [
+      -0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-13119",
+    "cacheId": 13119,
+    "name": "Falador shield 3",
+    "file": "cache-shields/13119.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.003,
+      0.009
+    ],
+    "up": [
+      -0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-13120",
+    "cacheId": 13120,
+    "name": "Falador shield 4",
+    "file": "cache-shields/13120.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.001,
+      0
+    ],
+    "up": [
+      -0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-3758",
+    "cacheId": 3758,
+    "name": "Fremennik shield",
+    "file": "cache-shields/3758.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.01,
+      0.012
+    ],
+    "up": [
+      0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-3488",
+    "cacheId": 3488,
+    "name": "Gilded kiteshield",
+    "file": "cache-shields/3488.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-20152",
+    "cacheId": 20152,
+    "name": "Gilded sq shield",
+    "file": "cache-shields/20152.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-3122",
+    "cacheId": 3122,
+    "name": "Granite shield",
+    "file": "cache-shields/3122.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.001,
+      0.002
+    ],
+    "up": [
+      -0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22275",
+    "cacheId": 22275,
+    "name": "Green d'hide shield",
+    "file": "cache-shields/22275.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-24428",
+    "cacheId": 24428,
+    "name": "Green gingerbread shield",
+    "file": "cache-shields/24428.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.979,
+      -0.189,
+      -0.077
+    ],
+    "up": [
+      -0.188,
+      -0.982,
+      0.015
+    ]
+  },
+  {
+    "id": "cache-23188",
+    "cacheId": 23188,
+    "name": "Guthix d'hide shield",
+    "file": "cache-shields/23188.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.012,
+      0.022
+    ],
+    "up": [
+      0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2675",
+    "cacheId": 2675,
+    "name": "Guthix kiteshield",
+    "file": "cache-shields/2675.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-22269",
+    "cacheId": 22269,
+    "name": "Hard leather shield",
+    "file": "cache-shields/22269.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.994,
+      0.106,
+      -0.007
+    ],
+    "up": [
+      0.106,
+      -0.994,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-1191",
+    "cacheId": 1191,
+    "name": "Iron kiteshield",
+    "file": "cache-shields/1191.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12243",
+    "cacheId": 12243,
+    "name": "Iron kiteshield (g)",
+    "file": "cache-shields/12243.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12233",
+    "cacheId": 12233,
+    "name": "Iron kiteshield (t)",
+    "file": "cache-shields/12233.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-1175",
+    "cacheId": 1175,
+    "name": "Iron sq shield",
+    "file": "cache-shields/1175.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22263",
+    "cacheId": 22263,
+    "name": "Magic shield",
+    "file": "cache-shields/22263.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-11924",
+    "cacheId": 11924,
+    "name": "Malediction ward",
+    "file": "cache-shields/11924.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      0
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12806",
+    "cacheId": 12806,
+    "name": "Malediction ward",
+    "file": "cache-shields/12806.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      0.029
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22257",
+    "cacheId": 22257,
+    "name": "Maple shield",
+    "file": "cache-shields/22257.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-9731",
+    "cacheId": 9731,
+    "name": "Mind shield",
+    "file": "cache-shields/9731.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.003,
+      0.002
+    ],
+    "up": [
+      0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-4156",
+    "cacheId": 4156,
+    "name": "Mirror shield",
+    "file": "cache-shields/4156.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.903,
+      -0.291,
+      -0.317
+    ],
+    "up": [
+      -0.274,
+      -0.957,
+      0.096
+    ]
+  },
+  {
+    "id": "cache-1197",
+    "cacheId": 1197,
+    "name": "Mithril kiteshield",
+    "file": "cache-shields/1197.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12281",
+    "cacheId": 12281,
+    "name": "Mithril kiteshield (g)",
+    "file": "cache-shields/12281.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-12291",
+    "cacheId": 12291,
+    "name": "Mithril kiteshield (t)",
+    "file": "cache-shields/12291.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-1181",
+    "cacheId": 1181,
+    "name": "Mithril sq shield",
+    "file": "cache-shields/1181.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-10826",
+    "cacheId": 10826,
+    "name": "Neitiznot shield",
+    "file": "cache-shields/10826.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      -0.014
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-4224",
+    "cacheId": 4224,
+    "name": "New crystal shield",
+    "file": "cache-shields/4224.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-4235",
+    "cacheId": 4235,
+    "name": "New crystal shield",
+    "file": "cache-shields/4224.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-16890",
+    "cacheId": 16890,
+    "name": "New crystal shield",
+    "file": "cache-shields/4224.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-11759",
+    "cacheId": 11759,
+    "name": "New crystal shield (i)",
+    "file": "cache-shields/11759.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-16891",
+    "cacheId": 16891,
+    "name": "New crystal shield (i)",
+    "file": "cache-shields/11759.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.045,
+      0.04
+    ],
+    "up": [
+      0.045,
+      -0.999,
+      0.002
+    ]
+  },
+  {
+    "id": "cache-22251",
+    "cacheId": 22251,
+    "name": "Oak shield",
+    "file": "cache-shields/22251.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-11926",
+    "cacheId": 11926,
+    "name": "Odium ward",
+    "file": "cache-shields/11926.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      0
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-12807",
+    "cacheId": 12807,
+    "name": "Odium ward",
+    "file": "cache-shields/12807.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.006
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-34769",
+    "cacheId": 34769,
+    "name": "Painted kiteshield",
+    "file": "cache-shields/34769.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.055,
+      0.013
+    ],
+    "up": [
+      0.055,
+      -0.999,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-22281",
+    "cacheId": 22281,
+    "name": "Red d'hide shield",
+    "file": "cache-shields/22281.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-24430",
+    "cacheId": 24430,
+    "name": "Red gingerbread shield",
+    "file": "cache-shields/24430.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.979,
+      -0.189,
+      -0.077
+    ],
+    "up": [
+      -0.188,
+      -0.982,
+      0.015
+    ]
+  },
+  {
+    "id": "cache-22266",
+    "cacheId": 22266,
+    "name": "Redwood shield",
+    "file": "cache-shields/22266.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-34719",
+    "cacheId": 34719,
+    "name": "Rondache",
+    "file": "cache-shields/34719.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.006,
+      -0.003
+    ],
+    "up": [
+      -0.006,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-1201",
+    "cacheId": 1201,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/1201.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-8714",
+    "cacheId": 8714,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8714.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.026
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8716",
+    "cacheId": 8716,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8716.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.001,
+      -0.038
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8718",
+    "cacheId": 8718,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8718.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.002,
+      -0.008
+    ],
+    "up": [
+      0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8720",
+    "cacheId": 8720,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8720.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.006,
+      -0.016
+    ],
+    "up": [
+      -0.006,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8722",
+    "cacheId": 8722,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8722.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.041
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8724",
+    "cacheId": 8724,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8724.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      -0.015,
+      -0.07
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8726",
+    "cacheId": 8726,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8726.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.015,
+      -0.033
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8728",
+    "cacheId": 8728,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8728.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.041,
+      0.005
+    ],
+    "up": [
+      -0.041,
+      -0.999,
+      0
+    ]
+  },
+  {
+    "id": "cache-8730",
+    "cacheId": 8730,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8730.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.017,
+      -0.03
+    ],
+    "up": [
+      -0.017,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8732",
+    "cacheId": 8732,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8732.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.003,
+      -0.023
+    ],
+    "up": [
+      -0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8734",
+    "cacheId": 8734,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8734.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.01,
+      -0.038
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8736",
+    "cacheId": 8736,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8736.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.009,
+      -0.036
+    ],
+    "up": [
+      -0.009,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8738",
+    "cacheId": 8738,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8738.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.011,
+      -0.044
+    ],
+    "up": [
+      -0.011,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8740",
+    "cacheId": 8740,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8740.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.051
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8742",
+    "cacheId": 8742,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8742.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.002,
+      -0.001
+    ],
+    "up": [
+      -0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8744",
+    "cacheId": 8744,
+    "name": "Rune kiteshield",
+    "file": "cache-shields/8744.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.01,
+      -0.028
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2621",
+    "cacheId": 2621,
+    "name": "Rune kiteshield (g)",
+    "file": "cache-shields/2621.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-2629",
+    "cacheId": 2629,
+    "name": "Rune kiteshield (t)",
+    "file": "cache-shields/2629.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-7336",
+    "cacheId": 7336,
+    "name": "Rune shield (h1)",
+    "file": "cache-shields/7336.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.066,
+      -0.045
+    ],
+    "up": [
+      0.066,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7342",
+    "cacheId": 7342,
+    "name": "Rune shield (h2)",
+    "file": "cache-shields/7342.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7348",
+    "cacheId": 7348,
+    "name": "Rune shield (h3)",
+    "file": "cache-shields/7348.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.056,
+      -0.042
+    ],
+    "up": [
+      0.056,
+      -0.998,
+      -0.002
+    ]
+  },
+  {
+    "id": "cache-7354",
+    "cacheId": 7354,
+    "name": "Rune shield (h4)",
+    "file": "cache-shields/7354.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.064,
+      -0.05
+    ],
+    "up": [
+      0.064,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-7360",
+    "cacheId": 7360,
+    "name": "Rune shield (h5)",
+    "file": "cache-shields/7360.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      0.059,
+      -0.045
+    ],
+    "up": [
+      0.059,
+      -0.998,
+      -0.003
+    ]
+  },
+  {
+    "id": "cache-1185",
+    "cacheId": 1185,
+    "name": "Rune sq shield",
+    "file": "cache-shields/1185.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-21695",
+    "cacheId": 21695,
+    "name": "Runefest shield",
+    "file": "cache-shields/21695.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      -0.014
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-23191",
+    "cacheId": 23191,
+    "name": "Saradomin d'hide shield",
+    "file": "cache-shields/23191.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.011,
+      0.023
+    ],
+    "up": [
+      0.011,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2667",
+    "cacheId": 2667,
+    "name": "Saradomin kiteshield",
+    "file": "cache-shields/2667.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-22272",
+    "cacheId": 22272,
+    "name": "Snakeskin shield",
+    "file": "cache-shields/22272.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.995,
+      0.096,
+      -0.003
+    ],
+    "up": [
+      0.096,
+      -0.995,
+      0
+    ]
+  },
+  {
+    "id": "cache-12821",
+    "cacheId": 12821,
+    "name": "Spectral spirit shield",
+    "file": "cache-shields/12821.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      -0.126,
+      -0.005
+    ],
+    "up": [
+      -0.126,
+      -0.992,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-12829",
+    "cacheId": 12829,
+    "name": "Spirit shield",
+    "file": "cache-shields/12829.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.016,
+      -0.007
+    ],
+    "up": [
+      0.016,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-23599",
+    "cacheId": 23599,
+    "name": "Spirit shield",
+    "file": "cache-shields/12829.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.016,
+      -0.007
+    ],
+    "up": [
+      0.016,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-1193",
+    "cacheId": 1193,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/1193.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-8746",
+    "cacheId": 8746,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8746.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.026
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8748",
+    "cacheId": 8748,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8748.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      0.001,
+      -0.038
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8750",
+    "cacheId": 8750,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8750.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.002,
+      -0.008
+    ],
+    "up": [
+      0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8752",
+    "cacheId": 8752,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8752.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.006,
+      -0.016
+    ],
+    "up": [
+      -0.006,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8754",
+    "cacheId": 8754,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8754.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.041
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8756",
+    "cacheId": 8756,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8756.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.997,
+      -0.015,
+      -0.07
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8758",
+    "cacheId": 8758,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8758.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.015,
+      -0.033
+    ],
+    "up": [
+      -0.015,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8760",
+    "cacheId": 8760,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8760.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.041,
+      0.005
+    ],
+    "up": [
+      -0.041,
+      -0.999,
+      0
+    ]
+  },
+  {
+    "id": "cache-8762",
+    "cacheId": 8762,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8762.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.017,
+      -0.03
+    ],
+    "up": [
+      -0.017,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8764",
+    "cacheId": 8764,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8764.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.003,
+      -0.023
+    ],
+    "up": [
+      -0.003,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8766",
+    "cacheId": 8766,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8766.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.01,
+      -0.038
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8768",
+    "cacheId": 8768,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8768.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.009,
+      -0.036
+    ],
+    "up": [
+      -0.009,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8770",
+    "cacheId": 8770,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8770.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.011,
+      -0.044
+    ],
+    "up": [
+      -0.011,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8772",
+    "cacheId": 8772,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8772.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.999,
+      -0.012,
+      -0.051
+    ],
+    "up": [
+      -0.012,
+      -1,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-8774",
+    "cacheId": 8774,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8774.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.002,
+      -0.001
+    ],
+    "up": [
+      -0.002,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-8776",
+    "cacheId": 8776,
+    "name": "Steel kiteshield",
+    "file": "cache-shields/8776.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.01,
+      -0.028
+    ],
+    "up": [
+      -0.01,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-20181",
+    "cacheId": 20181,
+    "name": "Steel kiteshield (g)",
+    "file": "cache-shields/20181.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-20196",
+    "cacheId": 20196,
+    "name": "Steel kiteshield (t)",
+    "file": "cache-shields/20196.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-1177",
+    "cacheId": 1177,
+    "name": "Steel sq shield",
+    "file": "cache-shields/1177.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-30382",
+    "cacheId": 30382,
+    "name": "Thousand-dragon ward",
+    "file": "cache-shields/30382.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      -0.001
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6524",
+    "cacheId": 6524,
+    "name": "Toktz-ket-xil",
+    "file": "cache-shields/6524.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.001,
+      0
+    ],
+    "up": [
+      0.001,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-9704",
+    "cacheId": 9704,
+    "name": "Training shield",
+    "file": "cache-shields/9704.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.055,
+      0.013
+    ],
+    "up": [
+      0.055,
+      -0.999,
+      0.001
+    ]
+  },
+  {
+    "id": "cache-21000",
+    "cacheId": 21000,
+    "name": "Twisted buckler",
+    "file": "cache-shields/21000.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-33188",
+    "cacheId": 33188,
+    "name": "Twisted buckler",
+    "file": "cache-shields/21000.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-24266",
+    "cacheId": 24266,
+    "name": "V's shield",
+    "file": "cache-shields/24266.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.008,
+      -0.005
+    ],
+    "up": [
+      0.008,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-6633",
+    "cacheId": 6633,
+    "name": "White kiteshield",
+    "file": "cache-shields/6633.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-6631",
+    "cacheId": 6631,
+    "name": "White sq shield",
+    "file": "cache-shields/6631.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      -0.004,
+      -0.015
+    ],
+    "up": [
+      -0.004,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-22254",
+    "cacheId": 22254,
+    "name": "Willow shield",
+    "file": "cache-shields/22254.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-1171",
+    "cacheId": 1171,
+    "name": "Wooden shield",
+    "file": "cache-shields/1171.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.993,
+      0.119,
+      -0.001
+    ],
+    "up": [
+      0.119,
+      -0.993,
+      0
+    ]
+  },
+  {
+    "id": "cache-7676",
+    "cacheId": 7676,
+    "name": "Wooden shield",
+    "file": "cache-shields/7676.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  },
+  {
+    "id": "cache-20166",
+    "cacheId": 20166,
+    "name": "Wooden shield (g)",
+    "file": "cache-shields/20166.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.993,
+      0.119,
+      -0.001
+    ],
+    "up": [
+      0.119,
+      -0.993,
+      0
+    ]
+  },
+  {
+    "id": "cache-22260",
+    "cacheId": 22260,
+    "name": "Yew shield",
+    "file": "cache-shields/22260.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.992,
+      0.124,
+      -0.003
+    ],
+    "up": [
+      0.124,
+      -0.992,
+      0
+    ]
+  },
+  {
+    "id": "cache-23194",
+    "cacheId": 23194,
+    "name": "Zamorak d'hide shield",
+    "file": "cache-shields/23194.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      1,
+      0.012,
+      0.023
+    ],
+    "up": [
+      0.012,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "cache-2659",
+    "cacheId": 2659,
+    "name": "Zamorak kiteshield",
+    "file": "cache-shields/2659.bin",
+    "grip": [
+      32,
+      -95,
+      -4
+    ],
+    "face": [
+      0.998,
+      0.051,
+      -0.025
+    ],
+    "up": [
+      0.05,
+      -0.999,
+      -0.001
+    ]
+  }
+]

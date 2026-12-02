@@ -460,6 +460,12 @@ Our design `[design]`:
   staggers the attacker.
 - **Block** = holding block. A blow that would have landed still gets `blockDamageShare` (30%, at
   least 1) of its damage through; a 0 or a missed roll does nothing. It costs 1 player stamina per hit.
+- **Shield block.** While a blocking shield is raised, first roll `shieldNegateMax` (0.25) ×
+  `clamp(relevant shield defence bonus / shieldNegateFullBonus (80), 0, 1)` to negate the blow
+  outright. Otherwise resolve OSRS accuracy, then protection prayer, then let `blockDamageShare`
+  (30%, at least 1 for positive damage) through. It covers frontal melee and ranged or damaging
+  magic projectiles, not dragon breath, curses, fixed set damage or marked tiles. The cone is the
+  weapon's, or `shieldParryCos` with fists. Bows, crossbows, staves and wands cannot block.
 
 ## 7. Kick
 
@@ -1026,8 +1032,11 @@ Event 2152 (weapon swoosh) comes 0.15–0.25 s before the impact; that is the vi
   spells, rocks, spit and fireballs fly in a straight line at where the player was when they were
   shot (8–14 tiles/s, no lead), so they can be sidestepped, and walls and the ground stop them.
   An NPC that only shoots or casts engages from 6 tiles and holds about 5.
-- Player block: hold right mouse. A melee hit from inside the weapon's parry cone (6) is parried
-  (no damage) unless the attack breaks parries. Arrows, spells and breath cannot be parried.
+- Player block: hold right mouse between swings. Without a shield, this blocks melee from inside
+  the weapon's parry cone (6), unless the attack breaks parries. With a raised shield it also covers
+  frontal arrows and damaging spells, using the shield negate roll and damage cut above. Breath,
+  curses, fixed set damage and marked tiles are not blocked; bows, crossbows, staves and wands
+  cannot block.
 - Dragonfire protection: the anti-dragon shield (worn in the shield slot, not while a bow takes
   both hands), Protect from Magic and an antifire or super antifire potion, in any mix, set the max
   hit by the wiki's table [wiki: Dragonfire, "Damage reduction"]: ordinary dragonfire 50 (30 when

@@ -267,3 +267,73 @@ export const BOSS_SETUPS: readonly BossSetup[] = [
         tiers: scaled(CRUSH, (l, t) => (t === "recommended" ? { name: "70s with an ursine chainmace", levels: lv(70, 75, 70) } : {})),
     },
 ];
+
+/**
+ * Melee setups with a shield for the shield-block bot (tests/shield-block.spec.ts): the boss's
+ * starter tier with its bronze kiteshield, and a tier that wins with a shield in place of the
+ * defender. Shields by Defence level: rune kiteshield (40), dragon kiteshield (60), Elysian spirit
+ * shield (75 Defence, 75 Prayer) [wiki: each item]. Callisto and Artio are fought in melee here (the
+ * wiki's way is ranged with freezes), so only their block numbers are compared, not the outcome.
+ */
+export type ShieldBlockSetup = { id: number; name: string; starter: Loadout; shielded: Loadout; mustWin: boolean };
+export const SHIELD_BLOCK_SETUPS: readonly ShieldBlockSetup[] = [
+    {
+        id: 7222,
+        name: "Scurrius",
+        starter: MELEE.starter,
+        mustWin: true,
+        shielded: { ...MELEE.recommended, name: "50s in rune, rune kiteshield", gear: shielded("Rune kiteshield", RUNE) },
+    },
+    {
+        id: 8195,
+        name: "Bryophyta",
+        starter: MELEE.starter,
+        mustWin: true,
+        shielded: { ...MELEE.recommended, name: "50s in rune, rune kiteshield", gear: shielded("Rune kiteshield", RUNE) },
+    },
+    {
+        id: 6611,
+        name: "Vet'ion",
+        starter: CRUSH.starter,
+        mustWin: true,
+        shielded: {
+            ...CRUSH.recommended,
+            name: "75s with an ursine chainmace, dragon kiteshield",
+            gear: shielded("Dragon kiteshield", wielding("Ursine chainmace", DRAGON)),
+        },
+    },
+    {
+        id: 11993,
+        name: "Calvar'ion",
+        starter: CRUSH.starter,
+        mustWin: true,
+        shielded: {
+            ...CRUSH.recommended,
+            name: "70s with an ursine chainmace, dragon kiteshield",
+            levels: lv(70, 75, 70),
+            gear: shielded("Dragon kiteshield", wielding("Ursine chainmace", DRAGON)),
+        },
+    },
+    {
+        id: 6609,
+        name: "Callisto",
+        starter: CRUSH.starter,
+        mustWin: false,
+        shielded: {
+            ...CRUSH.max,
+            name: "99s in Torva, ursine chainmace, Elysian spirit shield",
+            gear: shielded("Elysian spirit shield", wielding("Ursine chainmace", TORVA)),
+        },
+    },
+    {
+        id: 11992,
+        name: "Artio",
+        starter: CRUSH.starter,
+        mustWin: false,
+        shielded: {
+            ...CRUSH.max,
+            name: "99s in Torva, ursine chainmace, Elysian spirit shield",
+            gear: shielded("Elysian spirit shield", wielding("Ursine chainmace", TORVA)),
+        },
+    },
+];

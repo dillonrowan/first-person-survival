@@ -326,6 +326,12 @@ export const tuning = {
     punchParrying: 0.15,
     /** Share of a blow that would have landed which still gets through the player's block (at least 1). [design] */
     blockDamageShare: 0.3,
+    /** Cosine of the half-angle a raised shield covers, when the weapon gives none (fists). [data: parry_cos shields 0.7, spec 6] */
+    shieldParryCos: 0.7,
+    /** Chance a raised shield negates a blow outright, at shieldNegateFullBonus or more of its defence bonus against the attack type. [design: the user's choice] */
+    shieldNegateMax: 0.25,
+    /** The shield defence bonus that gives the full negate chance: the best shield-slot defence bonus in OSRS. [wiki: Armour/Highest bonuses: Crystal shield +80 ranged, Ancient wyvern shield +80 slash] */
+    shieldNegateFullBonus: 80,
     /** Death fade before respawning. [cvar mm_player_death_fadeout_duration] */
     deathFade: 4,
 

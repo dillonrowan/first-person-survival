@@ -3,6 +3,9 @@ import { EquipmentBonuses, MeleeType, NO_BONUSES } from "../world/ItemFormat";
 /** An item and how many are needed (item id from the cache). */
 export type RuneCost = { item: number; count: number };
 
+/** The shield-slot item and its own bonuses. */
+export type WornShield = { id: number; name: string; bonuses: EquipmentBonuses };
+
 /** What combat reads of the player's items: bonuses, weapon speed, ammunition and runes. */
 export interface CombatGear {
     /** Sum over all worn items. */
@@ -21,6 +24,8 @@ export interface CombatGear {
     wornNames(): string[];
     /** The ammunition slot's own bonuses (a crystal bow ignores them). */
     ammoBonuses(): EquipmentBonuses;
+    /** The shield-slot item (a shield, defender, book...) with its own bonuses; undefined when the slot is empty. */
+    wornShield(): WornShield | undefined;
 }
 
 /** No items at all: no bonuses, plenty of ammunition and runes (tests, and before items load). */
@@ -35,6 +40,7 @@ export const NO_GEAR: CombatGear = {
     ammoName: () => undefined,
     wornNames: () => [],
     ammoBonuses: () => NO_BONUSES,
+    wornShield: () => undefined,
 };
 
 export function sumBonuses(...list: readonly EquipmentBonuses[]): EquipmentBonuses {

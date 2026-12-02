@@ -45,6 +45,10 @@ held item's grip (the weapon contract's origin, see [weapon-models.md](weapon-mo
 `socket_hand_r` in the middle of the closed fist. When the grip is out of the arm's reach the
 shoulder comes forward by up to `FP_SHOULDER_REACH`.
 
+When a blocking shield is worn, `ShieldView` draws its cache model in the left hand and
+`Avatar.reachLeftHand` puts the fist on the shield's grip. Without a shield, the left hand behaves
+as before.
+
 ## Third person and swings
 
 The mouse wheel zooms out to a camera behind the player and back into first person. First person
@@ -65,6 +69,14 @@ first-person camera would be relative to the neck, turned with the view):
   pulled the opposite way to the weapon. The torso turns with the swing (the grip's bearing from
   straight ahead times `SWING_TWIST_FACTOR`, at most `SWING_TWIST_MAX`), and while fighting the
   body squares up to the view at once.
+- With a blocking shield, `ShieldView` instead poses the shield in the left hand in both views;
+  without one, the left-hand guard remains unchanged.
+
+| Shield pose | When |
+| --- | --- |
+| `block` | The shield is actively blocking. |
+| `guard` | The player is engaged or has acted within `RELAX_AFTER` (2 seconds). |
+| `relaxed` | The player has been idle for longer than `RELAX_AFTER`. |
 
 Fishing tools and mining strokes reuse their first-person poses, moved down from the eyes to the
 hands and tilted with the view about the shoulder (`heldToolPose`), so the shaft stays clear of the

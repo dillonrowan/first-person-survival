@@ -4,13 +4,13 @@ import type { Body, BodySource } from "../physics/Bodies";
 import { CollisionFlag } from "../world/WorldFormat";
 import { Combatant } from "./Combatant";
 import { applyHit, damageAmount, hitboxMultiplier, parryChance, reactionFor } from "./Damage";
-import { PlayerCombat, type CombatTarget } from "./PlayerCombat";
+import { PlayerCombat, type CombatTarget, type IncomingStrike } from "./PlayerCombat";
 import { BLOCKED_SECONDS } from "./LodgeClip";
 import { pushDirection, rayDirection, sweepDirection, traceRay, traceSolid, viewToWorld } from "./SwingRay";
 import { MOVE_SETS, Ray } from "./moves";
 import { tuning } from "./tuning";
 import { ANTI_DRAGON_SHIELD } from "./Shields";
-import { WEAPONS, weaponById } from "./weapons";
+import { UNARMED, WEAPONS, weaponById } from "./weapons";
 import type { AttackStyle } from "../npc/AttackStyle";
 import { fallbackCombatStats, xpForLevel } from "./Osrs";
 import { XpLedger } from "./XpLedger";
@@ -617,6 +617,129 @@ describe("NPC attack styles against the player", () => {
 
         expect(arrow.pushes[0]).toBeCloseTo(melee.pushes[0] * tuning.npcProjectilePush);
         expect(fire.pushes).toEqual([]);
+    });
+});
+
+describe("shield block", () => {
+    const RUNE_KITE = {
+        id: 1201,
+        name: "Rune kiteshield",
+        bonuses: { ...NO_BONUSES, defStab: 44, defSlash: 48, defCrush: 46, defMagic: -1, defRanged: 46 },
+    };
+    const DEFENDER = {
+        id: 12954,
+        name: "Dragon defender",
+        bonuses: { ...NO_BONUSES, defStab: 25, defSlash: 24, defCrush: 23 },
+    };
+    const stats = { ...attackerStats({ melee: 20, ranged: 20, magic: 20, dragonfire: 50 }), meleeType: "slash" as const };
+    const strike = (style: AttackStyle, extra: Partial<IncomingStrike> = {}): IncomingStrike => ({
+        fromX: 100.5, fromY: 101.5, gap: 0, range: 1, hitPow: 0.5, breaksParry: style !== "melee", push: false, style,
+        attacker: stats, ...extra,
+    });
+    /** A player facing north (the attacker's side), block raised. */
+    function raised(random = scripted(0, 0.99, 0.5), worn: typeof RUNE_KITE | null = RUNE_KITE) {
+        const combat = new PlayerCombat(source([]) as never, noWalls, random, new PlayerSkills(), new Spellbook(), {
+            ...NO_GEAR,
+            wornShield: () => worn ?? undefined,
+        });
+        const player = {
+            ...attacker, z: 0, eyeHeight: 1.25, sprinting: false, grounded: true, verticalSpeed: 0,
+            stamina: { value: 10, spend: () => true }, applyImpulse: () => undefined,
+        };
+        combat.melee.weapon = sword;
+        combat.blocking = true;
+        return { combat, player };
+    }
+    const incoming = (r: ReturnType<typeof raised>, s: ReturnType<typeof strike>) => {
+        const before = r.combat.combatant.health;
+        const report = r.combat.receiveStrike(r.player, s, true);
+        return { report, lost: before - r.combat.combatant.health };
+    };
+
+    it("negates a blow outright when the negate roll succeeds", () => {
+        const { report, lost } = incoming(raised(scripted(0)), strike("melee"));
+
+        expect(report).toMatchObject({ outcome: "parried", damage: 0, shield: { negated: true, type: "slash" } });
+        expect(report.shield!.chance).toBeCloseTo(0.15, 10);
+        expect(lost).toBe(0);
+    });
+
+    it("lets 30% of a landed blow through when the negate roll fails", () => {
+        const { report, lost } = incoming(raised(scripted(0.99, 0, 0.99, 0.5)), strike("melee"));
+
+        expect(report).toMatchObject({ outcome: "parried", damage: 6, shield: { negated: false, rolled: 20 } });
+        expect(lost).toBe(6);
+    });
+
+    it("takes nothing from a miss", () => {
+        const { report } = incoming(raised(scripted(0.99, 0.999)), strike("melee"));
+
+        expect(report).toMatchObject({ outcome: "parried", damage: 0, shield: { negated: false, rolled: 0 } });
+    });
+
+    it("takes an arrow, which a bare weapon cannot", () => {
+        const arrow = strike("ranged", { direct: true, breaksParry: true });
+        const { report } = incoming(raised(scripted(0.99, 0, 0.99, 0.5)), arrow);
+
+        expect(report.outcome).toBe("parried");
+        expect(report.shield!.type).toBe("standard");
+        expect(report.shield!.chance).toBeCloseTo(0.14375, 10);
+        const bare = raised(scripted(0, 0.99, 0.5), null);
+        expect(incoming(bare, arrow).report.outcome).toBe("hit");
+    });
+
+    it("takes a damaging spell but not a curse", () => {
+        const spell = strike("magic", { direct: true, breaksParry: true, spell: "damaging" });
+        const taken = incoming(raised(scripted(0.99, 0, 0.99, 0.5)), spell).report;
+        expect(taken).toMatchObject({ outcome: "parried", shield: { chance: 0 } });
+        const curse = incoming(raised(), { ...spell, spell: "curse" as const }).report;
+        expect(curse).toMatchObject({ outcome: "hit", spell: "curse" });
+        expect(curse.shield).toBeUndefined();
+    });
+
+    it("does not cover the back", () => {
+        const { report } = incoming(raised(), strike("melee", { fromY: 99.5 }));
+
+        expect(report.outcome).toBe("hit");
+        expect(report.shield).toBeUndefined();
+    });
+
+    it("does not take dragonfire or a set damage", () => {
+        for (const s of [strike("dragonfire", { direct: true }), strike("magic", { direct: true, damage: 35 })]) {
+            const { report } = incoming(raised(), s);
+            expect(report.outcome).toBe("hit");
+            expect(report.shield).toBeUndefined();
+        }
+    });
+
+    it("covers its own cone when the player has no weapon", () => {
+        const at = (degrees: number) => {
+            const r = raised(scripted(0));
+            r.combat.equipWeapon(UNARMED);
+            r.combat.blocking = true;
+            const a = (degrees * Math.PI) / 180;
+            return incoming(r, strike("melee", { fromX: 100.5 + Math.sin(a), fromY: 100.5 + Math.cos(a) })).report;
+        };
+
+        expect(at(40).outcome).toBe("parried");
+        expect(at(50).outcome).toBe("hit");
+    });
+
+    it("treats a defender as no shield: only the weapon blocks", () => {
+        const r = raised(scripted(0, 0.99, 0.5), DEFENDER);
+        const { report } = incoming(r, strike("melee"));
+
+        expect(r.combat.holdsShield).toBe(false);
+        expect(report).toMatchObject({ outcome: "parried", damage: 6 });
+        expect(report.shield).toBeUndefined();
+    });
+
+    it("is not held while a bow takes both hands", () => {
+        const { combat } = raised();
+        expect(combat.holdsShield).toBe(true);
+        combat.equipWeapon(WEAPONS.find((w) => w.family === "bow")!);
+
+        expect(combat.holdsShield).toBe(false);
     });
 });
 

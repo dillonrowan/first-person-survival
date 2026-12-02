@@ -123,6 +123,10 @@ const weapons = readJson(path.join(WORLD, "cache-weapons.json"));
 say(
     `  cache-weapons.json: ${weapons ? `${Array.isArray(weapons) ? weapons.length : "?"} weapons` : "missing"}`,
 );
+const shields = readJson(path.join(WORLD, "cache-shields.json"));
+say(
+    `  cache-shields.json: ${shields ? `${Array.isArray(shields) ? shields.length : "?"} shields` : "missing"}`,
+);
 
 // Git state of the tracked export
 say();
@@ -176,7 +180,7 @@ const procs =
 const jobs = procs
     .split(/\r?\n/)
     .filter((l) =>
-        /download-cache|export-world|export-worker|export-items|export-cache-weapons/.test(l),
+        /download-cache|export-world|export-worker|export-items|export-cache-weapons|export-cache-shields/.test(l),
     );
 say(
     jobs.length

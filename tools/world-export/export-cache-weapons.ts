@@ -17,10 +17,9 @@ import { encodeNpcModel } from "../../src/world/NpcFormat";
 import { readCacheFiles } from "./cache-files";
 import { FaceColors } from "./FaceColors";
 import { buildModelMeshes, computeBounds } from "./NpcModelBuilder";
-import { ObjType } from "./rs/config/objtype/ObjType";
 import { Model } from "./rs/model/Model";
-import { ModelData } from "./rs/model/ModelData";
 import { createWorldLoaders } from "./WorldLoaders";
+import { wornModel } from "./WornModel";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT_DIR = path.join(ROOT, "public", "world");
@@ -35,21 +34,6 @@ const PRIORITY_WEAPON = 1;
  * maul, staff, bows); each model passes within 3 units of it.
  */
 const GRIP: [number, number, number] = [-32, -95, -4];
-
-/** The models the client merges into a player for this item. */
-function wornModel(obj: ObjType, loaders: ReturnType<typeof createWorldLoaders>): ModelData | undefined {
-    const parts: ModelData[] = [];
-    for (const id of [obj.maleModel0, obj.maleModel1, obj.maleModel2]) {
-        const model = id !== -1 ? loaders.modelLoader.getModel(id) : undefined;
-        if (model) parts.push(model);
-    }
-    if (parts.length === 0) return undefined;
-    const model = ModelData.merge(parts, parts.length);
-    if (obj.maleOffset !== 0) model.translate(0, obj.maleOffset, 0);
-    obj.recolorFrom?.forEach((from, i) => model.recolor(from, obj.recolorTo![i]));
-    obj.retextureFrom?.forEach((from, i) => model.retexture(from, obj.retextureTo![i]));
-    return model;
-}
 
 /**
  * Where the weapon's business end points (CacheWeaponInfo.blade). The cache places every worn model

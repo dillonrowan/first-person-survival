@@ -63,4 +63,18 @@ The weapon ids live in `src/combat/weapons.ts`:
   string on the latch, a loading slot on top, and a lever (laid out against Karil's model in
   Blender): two arms pivoted on the stock under the magazine's front, through pins near its back
   end, joined by a handle behind it. In each lever stroke the magazine slides forward until the fork
-  reaches the spent string, then back to the latch, and the next bolt drops out of it onto the rail.
+  reaches the spent string, then back to the latch, and the next   bolt drops out of it onto the rail.
+
+## Shields from the cache
+
+`npm run export-cache-shields` writes `public/world/cache-shields.json` and one compressed model per
+distinct worn shield to `public/world/cache-shields/`. `CacheShieldInfo` records each item's cache
+id, model file, grip, face and up vectors. The model contract puts the grip at the origin, the top
+edge toward +Y and the outer face toward +Z; the game uses the vectors to orient it in the player's
+left hand.
+
+The shared left-hand base-pose grip is `LEFT_GRIP = [32, -95, -4]` RS units. `ShieldFrame` derives
+each shield's outward face from its mesh and lays RS up into the plate (R1), falling back to RS
+forward for flat models. `tools/blender/export_worn.ts` dumps worn cache models for measurement;
+`tools/blender/shield_grip.py` searches the common grip and previews the frames, and
+`tools/blender/shield_contract.py` previews the exported orientation in front and side views.
