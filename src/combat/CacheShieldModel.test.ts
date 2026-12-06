@@ -55,4 +55,24 @@ describe("cache shield model", () => {
         expect(top.y).toBeCloseTo(box.max.y);
         expect(top.z).toBe(0);
     });
+    it("records the forearm's angle in the plate and how far the plate sits out from the fist", () => {
+        const shield = createCacheShieldModel(INFO, modelData(), {
+            opaque: new THREE.MeshBasicMaterial(),
+            transparent: new THREE.MeshBasicMaterial({ transparent: true }),
+        });
+        expect(Number.isFinite(shield.userData.forearmPhi)).toBe(true);
+        expect(shield.userData.gripDepth).toBeGreaterThanOrEqual(0);
+    });
+
+    it("stands a plate that lies along RS z upright", () => {
+        const data = modelData();
+        // RS y is up in the cache (negative y above the grip); this plate is wide in z and short in y.
+        data.opaque = mesh([40, -100, -60, 0, 40, -100, 60, 0, 40, -80, 60, 0, 40, -80, -60, 0], [0, 1, 2, 0, 2, 3]);
+        const shield = createCacheShieldModel({ ...INFO, face: [1, 0, 0], up: [0, -1, 0] }, data, {
+            opaque: new THREE.MeshBasicMaterial(),
+            transparent: new THREE.MeshBasicMaterial({ transparent: true }),
+        });
+        const box = shield.userData.box as THREE.Box3;
+        expect(box.max.y - box.min.y).toBeGreaterThan(box.max.x - box.min.x);
+    });
 });

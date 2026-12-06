@@ -45,9 +45,13 @@ held item's grip (the weapon contract's origin, see [weapon-models.md](weapon-mo
 `socket_hand_r` in the middle of the closed fist. When the grip is out of the arm's reach the
 shoulder comes forward by up to `FP_SHOULDER_REACH`.
 
-When a blocking shield is worn, `ShieldView` draws its cache model in the left hand and
-`Avatar.reachLeftHand` puts the fist on the shield's grip. Without a shield, the left hand behaves
-as before.
+When a blocking shield is worn, the shield rides the left forearm. `ShieldView` picks an arm target
+(where the fist goes and which way the forearm points), `Avatar.poseLeftArm` bends the left arm to put
+the elbow and fist there (two-bone IK; in first person the shoulder, which is off screen, may slide up
+to `FP_SHIELD_SHOULDER_SLIDE` towards the elbow, in third person up to `TP_SHIELD_SHOULDER_SLIDE`), and
+then `ShieldView.attach` lays the plate along the arm as posed, from `Avatar.leftHand`: the fist in the
+shield's handle and the forearm across the back of the plate, so the plate can neither float off the arm nor
+be pierced by it. Without a shield, the left hand behaves as before.
 
 ## Third person and swings
 
@@ -69,14 +73,23 @@ first-person camera would be relative to the neck, turned with the view):
   pulled the opposite way to the weapon. The torso turns with the swing (the grip's bearing from
   straight ahead times `SWING_TWIST_FACTOR`, at most `SWING_TWIST_MAX`), and while fighting the
   body squares up to the view at once.
-- With a blocking shield, `ShieldView` instead poses the shield in the left hand in both views;
+- With a blocking shield, `ShieldView` instead poses the shield on the left forearm in both views;
   without one, the left-hand guard remains unchanged.
 
-| Shield pose | When |
-| --- | --- |
-| `block` | The shield is actively blocking. |
-| `guard` | The player is engaged or has acted within `RELAX_AFTER` (2 seconds). |
-| `relaxed` | The player has been idle for longer than `RELAX_AFTER`. |
+| Shield pose | When | Hold |
+| --- | --- | --- |
+| `block` | The shield is actively blocking. | Raised in front of the face and chest, the forearm level across its back. |
+| `guard` | The player is engaged or has acted within `RELAX_AFTER` (2 seconds). | Ahead and to the left, the elbow out, the forearm level across the belly. |
+| `relaxed` | The player has been idle for longer than `RELAX_AFTER`. | Carried at the side beside the hip, face out, the elbow bent and the forearm pointing ahead, tipped a little forward. |
+
+The fist is always in the shield's handle and the forearm crosses the plate at the handle's angle
+(`ShieldUp.forearmPhi`), so a shield stands upright with the forearm about level, as a person holds
+one. In third person the poses set the elbow and the forearm's direction; each shield turns the forearm
+by its own handle's angle, so every shield stands alike (upright within a degree in guard and block). In
+first person block and guard set the plate's top edge in the view and stand it upright. Blending between
+poses eases the fist, forearm and face. The poses' numbers are laid out against the body in Blender
+(`tools/blender/shield_hold.py` and `shield_hold_views.py`, for all 234 shield models), so a different
+player body means checking them again.
 
 Fishing tools and mining strokes reuse their first-person poses, moved down from the eyes to the
 hands and tilted with the view about the shoulder (`heldToolPose`), so the shaft stays clear of the

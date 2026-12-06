@@ -37,6 +37,7 @@ import { CAST_HEIGHT, IMPACT_HEIGHT, SPELL_GRAPHICS, SPLASH_GRAPHIC } from "./wo
 import { Avatar } from "./avatar/Avatar";
 import { loadAvatarAsset } from "./avatar/AvatarAsset";
 import { createCacheAvatar } from "./avatar/CacheAvatar";
+import { FP_SHIELD_SHOULDER_SLIDE, TP_SHIELD_SHOULDER_SLIDE } from "./avatar/avatarConfig";
 import { kickSample } from "./avatar/KickPose";
 import { CameraRig } from "./player/CameraRig";
 import { Input } from "./player/Input";
@@ -470,10 +471,15 @@ async function main(): Promise<void> {
         })
         .then((list) => list.forEach((info) => shieldInfos.set(info.cacheId, info)))
         .catch((error: unknown) => console.warn("cache-shields.json could not be loaded: shields are not drawn", error));
-    const shieldView = new ShieldView(camera, avatar.viewFrame, (cacheId) => {
-        const info = shieldInfos.get(cacheId);
-        return info && loadItemModel(info.file).then((data) => createCacheShieldModel(info, data, materials));
-    });
+    const shieldView = new ShieldView(
+        camera,
+        avatar.viewFrame,
+        (cacheId) => {
+            const info = shieldInfos.get(cacheId);
+            return info && loadItemModel(info.file).then((data) => createCacheShieldModel(info, data, materials));
+        },
+        avatar.leftForearmLength,
+    );
     const weaponMenuElement = document.getElementById("weapon-menu")!;
     /** Wields the first inventory slot holding this item, or says where it went. */
     const wieldItem = (id: number) => {
@@ -1528,10 +1534,22 @@ async function main(): Promise<void> {
             if (grip) {
                 avatar.reachRightHand(grip, cameraRig.mode === "first" ? camera : avatar.viewFrame);
             }
-            // Third person: the free hand guards and counters the swing; either view: it casts.
-            const offHand = shieldView.gripPoint(new THREE.Vector3()) ?? weaponView.offHandPoint(new THREE.Vector3());
-            if (offHand) {
-                avatar.reachLeftHand(offHand);
+            // A worn shield rides the left forearm: the avatar poses the arm by the shield's elbow and
+            // fist, then the plate is laid along the arm as posed. Otherwise, in third person the free
+            // hand guards and counters the swing; either view: it casts.
+            const shieldFist = new THREE.Vector3();
+            const shieldForearm = new THREE.Vector3();
+            if (shieldView.armTarget(shieldFist, shieldForearm)) {
+                const elbow = shieldFist.clone().addScaledVector(shieldForearm, -avatar.leftForearmLength);
+                avatar.poseLeftArm(elbow, shieldFist, cameraRig.mode === "first" ? FP_SHIELD_SHOULDER_SLIDE : TP_SHIELD_SHOULDER_SLIDE);
+                // A body without a left arm leaves the target as it is.
+                avatar.leftHand(shieldFist, shieldForearm);
+                shieldView.attach(shieldFist, shieldForearm);
+            } else {
+                const offHand = weaponView.offHandPoint(new THREE.Vector3());
+                if (offHand) {
+                    avatar.reachLeftHand(offHand);
+                }
             }
             // Third person: the head looks where the reticule is (the camera's line through the eyes).
             if (cameraRig.mode === "third") {

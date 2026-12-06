@@ -334,3 +334,90 @@ describe("cache NPC avatar", () => {
         }
     });
 });
+
+describe("left arm by elbow and fist", () => {
+    /** An avatar standing still, third person, its animation held (dt 0 from here). */
+    function standing() {
+        const asset = createPlaceholderAvatar();
+        const avatar = new Avatar(asset);
+        avatar.update(0.05, target(), "third");
+        avatar.update(0, target(), "third");
+        return { asset, avatar };
+    }
+
+    function shoulderAndUpper(asset: ReturnType<typeof createPlaceholderAvatar>) {
+        const shoulder = asset.bones.upperarm_l!.getWorldPosition(new THREE.Vector3());
+        const upper = shoulder.distanceTo(asset.bones.forearm_l!.getWorldPosition(new THREE.Vector3()));
+        return { shoulder, upper };
+    }
+
+    it("measures the forearm from the elbow to the hand socket", () => {
+        const { asset, avatar } = standing();
+        const hand = asset.sockets.handL ?? asset.bones.hand_l!;
+        const expected = asset.bones.forearm_l!.getWorldPosition(new THREE.Vector3()).distanceTo(hand.getWorldPosition(new THREE.Vector3()));
+        expect(avatar.leftForearmLength).toBeGreaterThan(0.1);
+        expect(avatar.leftForearmLength).toBeCloseTo(expected, 4);
+    });
+
+    it("puts the elbow and the hand socket on their targets without moving the shoulder", () => {
+        const { asset, avatar } = standing();
+        const { shoulder, upper } = shoulderAndUpper(asset);
+        const hand = asset.sockets.handL ?? asset.bones.hand_l!;
+        const elbow = shoulder.clone().add(new THREE.Vector3(0.3, -0.5, -0.8).normalize().multiplyScalar(upper * 0.9));
+        const fist = elbow.clone().add(new THREE.Vector3(-0.6, 0.2, -0.77).normalize().multiplyScalar(avatar.leftForearmLength));
+        avatar.poseLeftArm(elbow, fist, 0.6);
+        // The elbow is inside the upper arm's reach, so it is aimed at, not reached.
+        const direction = elbow.clone().sub(shoulder).normalize();
+        const joint = asset.bones.forearm_l!.getWorldPosition(new THREE.Vector3());
+        expect(joint.clone().sub(shoulder).normalize().distanceTo(direction)).toBeLessThan(1e-3);
+        expect(hand.getWorldPosition(new THREE.Vector3()).distanceTo(fist)).toBeLessThan(0.05);
+        expect(avatar.lastLeftSlide).toBe(0);
+    });
+
+    it("lands the elbow and fist exactly when the elbow is a whole upper arm away", () => {
+        const { asset, avatar } = standing();
+        const { shoulder, upper } = shoulderAndUpper(asset);
+        const hand = asset.sockets.handL ?? asset.bones.hand_l!;
+        const elbow = shoulder.clone().add(new THREE.Vector3(0.1, -1, -0.5).normalize().multiplyScalar(upper));
+        const fist = elbow.clone().add(new THREE.Vector3(-0.8, 0.1, -0.6).normalize().multiplyScalar(avatar.leftForearmLength));
+        avatar.poseLeftArm(elbow, fist, 0.6);
+        expect(asset.bones.forearm_l!.getWorldPosition(new THREE.Vector3()).distanceTo(elbow)).toBeLessThan(1e-3);
+        expect(hand.getWorldPosition(new THREE.Vector3()).distanceTo(fist)).toBeLessThan(1e-3);
+    });
+
+    it("slides the shoulder towards an elbow out of reach, by at most maxSlide", () => {
+        const { asset, avatar } = standing();
+        const { shoulder, upper } = shoulderAndUpper(asset);
+        const hand = asset.sockets.handL ?? asset.bones.hand_l!;
+        const dir = new THREE.Vector3(0.1, -0.3, -1).normalize();
+        const elbow = shoulder.clone().addScaledVector(dir, upper + 0.3);
+        const fist = elbow.clone().add(new THREE.Vector3(-0.8, 0.1, -0.6).normalize().multiplyScalar(avatar.leftForearmLength));
+        avatar.poseLeftArm(elbow, fist, 0.6);
+        expect(avatar.lastLeftSlide).toBeCloseTo(0.3, 2);
+        expect(asset.bones.forearm_l!.getWorldPosition(new THREE.Vector3()).distanceTo(elbow)).toBeLessThan(1e-3);
+        expect(hand.getWorldPosition(new THREE.Vector3()).distanceTo(fist)).toBeLessThan(1e-3);
+        avatar.update(0, target(), "third");
+        avatar.poseLeftArm(elbow, fist, 0.1);
+        expect(avatar.lastLeftSlide).toBeCloseTo(0.1, 4);
+    });
+
+    it("reports the posed hand and forearm direction, and gives the arm back to the animation", () => {
+        const { asset, avatar } = standing();
+        const { shoulder, upper } = shoulderAndUpper(asset);
+        const animatedUpper = asset.bones.upperarm_l!.quaternion.clone();
+        const animatedFore = asset.bones.forearm_l!.quaternion.clone();
+        const animatedPosition = asset.bones.upperarm_l!.position.clone();
+        const elbow = shoulder.clone().add(new THREE.Vector3(0.1, -1, -0.5).normalize().multiplyScalar(upper + 0.2));
+        const fist = elbow.clone().add(new THREE.Vector3(-0.8, 0.1, -0.6).normalize().multiplyScalar(avatar.leftForearmLength));
+        avatar.poseLeftArm(elbow, fist, 0.6);
+        const outFist = new THREE.Vector3();
+        const outForearm = new THREE.Vector3();
+        expect(avatar.leftHand(outFist, outForearm)).toBe(true);
+        expect(outFist.distanceTo(fist)).toBeLessThan(1e-3);
+        expect(outForearm.distanceTo(fist.clone().sub(elbow).normalize())).toBeLessThan(1e-3);
+        avatar.update(0, target(), "third");
+        expect(asset.bones.upperarm_l!.quaternion.angleTo(animatedUpper)).toBeLessThan(1e-4);
+        expect(asset.bones.forearm_l!.quaternion.angleTo(animatedFore)).toBeLessThan(1e-4);
+        expect(asset.bones.upperarm_l!.position.distanceTo(animatedPosition)).toBeLessThan(1e-6);
+    });
+});

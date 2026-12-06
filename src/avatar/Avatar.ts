@@ -60,6 +60,10 @@ export class Avatar {
     /** The head bone's forward in its own space (lookAlong), found once from the bind pose. */
     private headForward: THREE.Vector3 | undefined;
     private kick: KickSample | undefined;
+    /** Distance from the left forearm joint to the left hand socket (tiles), for posing the arm by its elbow. */
+    readonly leftForearmLength: number;
+    /** How far the left shoulder slid towards the elbow in the last `poseLeftArm` (tiles). */
+    lastLeftSlide = 0;
 
     constructor(
         private readonly asset: AvatarAsset,
@@ -74,6 +78,11 @@ export class Avatar {
             this.headForward = new THREE.Vector3(0, 0, -1).applyQuaternion(toHead);
         }
         this.animator = new AvatarAnimator(asset, walkSpeed, sprintSpeed);
+        asset.root.updateMatrixWorld(true);
+        const foreL = asset.bones.forearm_l;
+        const handL = asset.sockets.handL ?? asset.bones.hand_l;
+        this.leftForearmLength =
+            foreL && handL ? foreL.getWorldPosition(this.v[0]).distanceTo(handL.getWorldPosition(this.v[1])) : 0;
         this.viewFrame.rotation.order = "YXZ";
         asset.root.add(this.viewFrame);
     }
@@ -187,6 +196,66 @@ export class Avatar {
         if (upper && fore && effector && upper.parent) {
             this.bendArm(upper, fore, effector, target, ELBOW_POLE_L);
         }
+    }
+
+    /**
+     * Poses the left arm by its elbow and fist, both world positions: the upper arm turns to put the
+     * forearm joint on `elbow` and the forearm to put the hand socket on `fist` (so the forearm points
+     * from `elbow` to `fist`; their distance should be `leftForearmLength`). If the elbow is out of the
+     * upper arm's reach, the shoulder slides towards it by up to `maxSlide` (`lastLeftSlide` says how
+     * far). Call after `reachRightHand`. Undone by the next `update`.
+     */
+    poseLeftArm(elbow: THREE.Vector3, fist: THREE.Vector3, maxSlide: number): void {
+        const { upperarm_l: upper, forearm_l: fore, hand_l: hand } = this.asset.bones;
+        const effector = this.asset.sockets.handL ?? hand;
+        this.lastLeftSlide = 0;
+        if (!upper || !fore || !effector || !upper.parent) {
+            return;
+        }
+        this.save(upper);
+        this.save(fore);
+        const [shoulder, joint, end, dir] = this.v;
+        upper.updateWorldMatrix(true, true);
+        upper.getWorldPosition(shoulder);
+        fore.getWorldPosition(joint);
+        const length = shoulder.distanceTo(joint);
+        const excess = shoulder.distanceTo(elbow) - length;
+        if (excess > 1e-6 && maxSlide > 0) {
+            const slide = Math.min(excess, maxSlide);
+            this.lastLeftSlide = slide;
+            dir.subVectors(elbow, shoulder).normalize().multiplyScalar(slide).add(shoulder);
+            upper.position.copy(upper.parent.worldToLocal(dir));
+            upper.updateWorldMatrix(true, true);
+            upper.getWorldPosition(shoulder);
+            fore.getWorldPosition(joint);
+        }
+        this.aim(upper, shoulder, joint, elbow);
+        fore.updateWorldMatrix(true, true);
+        fore.getWorldPosition(joint);
+        effector.getWorldPosition(end);
+        this.aim(fore, joint, end, fist);
+        fore.updateWorldMatrix(false, true);
+    }
+
+    /**
+     * The left hand as posed: its socket's world position into `outFist` and the unit direction from the
+     * forearm joint to it into `outForearm`. False, leaving both untouched, when the body has no left arm.
+     */
+    leftHand(outFist: THREE.Vector3, outForearm: THREE.Vector3): boolean {
+        const { forearm_l: fore, hand_l: hand } = this.asset.bones;
+        const effector = this.asset.sockets.handL ?? hand;
+        if (!fore || !effector) {
+            return false;
+        }
+        const [joint, end] = this.v;
+        fore.getWorldPosition(joint);
+        effector.getWorldPosition(end);
+        if (joint.distanceToSquared(end) < 1e-12) {
+            return false;
+        }
+        outFist.copy(end);
+        outForearm.subVectors(end, joint).normalize();
+        return true;
     }
 
     /**

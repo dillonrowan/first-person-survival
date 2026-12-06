@@ -62,3 +62,10 @@ export const TORSO_PITCH_FACTOR = -0.25;
  */
 export const SWING_TWIST_FACTOR = 0.35;
 export const SWING_TWIST_MAX = 0.5;
+/**
+ * First person, holding a shield: how far (tiles) the left shoulder may slide towards the elbow so
+ * the view-model shield is reached. The shoulder is off screen. [design: Rune kite block needs 0.46, guard 0.57]
+ */
+export const FP_SHIELD_SHOULDER_SLIDE = 0.6;
+/** Third person: the shield poses are laid out for the body, so the shoulder only takes up small differences between bodies. [design] */
+export const TP_SHIELD_SHOULDER_SLIDE = 0.05;

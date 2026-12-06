@@ -9,31 +9,107 @@ import {
     RELAX_AFTER,
     RELAX_BLEND,
 } from "./WeaponView";
+import { ACROSS_PHI } from "./ShieldUp";
 
 export type ShieldPoseName = "block" | "guard" | "relaxed";
 
-type ShieldPose = { top: THREE.Vector3; face: THREE.Vector3; up: THREE.Vector3; follow: number };
-type Transform = { position: THREE.Vector3; quaternion: THREE.Quaternion };
+/** Where the fist is, which way the forearm points and which way the plate faces, in the holder's parent's space. */
+type ArmTarget = { fist: THREE.Vector3; forearm: THREE.Vector3; face: THREE.Vector3; phi: number };
+type ShieldPose = {
+    /**
+     * What `at` places: the plate's top edge (userData.top; the forearm then follows from an upright
+     * plate), or the elbow (the forearm then points along `forearm` and the plate rolls to fit it).
+     */
+    anchor: "top" | "elbow";
+    at: THREE.Vector3;
+    /** The outer face wanted before it is laid square to the forearm. */
+    face: THREE.Vector3;
+    /** Elbow to fist, for an elbow anchor. */
+    forearm?: THREE.Vector3;
+    /** Share of the view pitch followed. */
+    follow: number;
+};
 
 const SHIELD_BLEND = 0.12;
 const UP = new THREE.Vector3(0, 1, 0);
+const AXIS_X = new THREE.Vector3(1, 0, 0);
 
-const POSES: Record<ShieldPoseName, Record<"first" | "third", ShieldPose>> = {
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+/** `length` along `direction` (normalized) from the left shoulder of the player body, in the view frame. */
+const fromShoulder = (direction: THREE.Vector3, length: number) => v(-0.144, -0.144, 0.171).addScaledVector(direction.normalize(), length);
+
+/**
+ * The fist always sits in the shield's handle and the forearm crosses the back of the plate at the angle
+ * the handle is made for (userData.forearmPhi), so a shield stands upright when the forearm is about
+ * level, as a person holds one. The poses' forearms are for a handle straight across (ACROSS_PHI); each
+ * shield turns the forearm by its own handle's difference, so every shield stands alike.
+ *
+ * First-person block and guard place the plate's top edge in the view (they cover the lower left of it,
+ * as the view tests require) and stand it upright; the arm is posed to meet it. Third person and the
+ * relaxed carry place the elbow of the player body (Hans: left shoulder (-0.144, -0.144, 0.171) in the
+ * view frame, upper arm 0.218) and point the forearm, laid out in Blender (tools/blender/shield_hold.py):
+ * - relaxed: the upper arm hangs at the side, a little back, the elbow bent so the forearm points ahead
+ *   and 20 degrees down, the shield on its outside beside the hip, face out: carried, its top tipped a
+ *   little forward;
+ * - guard: the elbow out and forward, the forearm level across the belly (12 degrees down to the fist,
+ *   which stands a kite upright), the shield ahead and to the left;
+ * - block: the elbow raised ahead, the forearm level across the chest, the shield's top at the eyes.
+ */
+export const POSES: Record<ShieldPoseName, Record<"first" | "third", ShieldPose>> = {
     block: {
-        first: { top: new THREE.Vector3(-0.14, -0.044, -0.42), face: new THREE.Vector3(0.12, 0, -0.99), up: UP, follow: 1 },
-        third: { top: new THREE.Vector3(-0.06, -0.02, -0.4), face: new THREE.Vector3(0.15, 0, -0.99), up: UP, follow: 0.5 },
+        first: { anchor: "top", at: v(-0.14, -0.044, -0.42), face: v(0.12, 0, -0.99), follow: 1 },
+        third: {
+            anchor: "elbow",
+            at: fromShoulder(v(-0.15, -0.35, -0.92), 0.218),
+            face: v(0.15, 0, -0.99),
+            forearm: v(0.967, -0.208, 0.147),
+            follow: 0.5,
+        },
     },
     guard: {
-        first: { top: new THREE.Vector3(-0.36, -0.26, -0.4), face: new THREE.Vector3(-0.45, 0, -0.89), up: UP, follow: 1 },
-        third: { top: new THREE.Vector3(-0.28, -0.28, -0.3), face: new THREE.Vector3(-0.55, 0, -0.83), up: UP, follow: 0 },
+        first: { anchor: "top", at: v(-0.36, -0.26, -0.4), face: v(-0.45, 0, -0.89), follow: 1 },
+        third: {
+            anchor: "elbow",
+            at: fromShoulder(v(-0.25, -0.85, -0.45), 0.218),
+            face: v(-0.45, 0, -0.89),
+            forearm: v(0.873, -0.208, -0.441),
+            follow: 0,
+        },
     },
     relaxed: {
-        first: { top: new THREE.Vector3(-0.4, -0.44, -0.3), face: new THREE.Vector3(-0.7, 0, -0.71), up: UP, follow: 1 },
-        third: { top: new THREE.Vector3(-0.34, -0.42, 0), face: new THREE.Vector3(-1, 0, 0), up: UP, follow: 0 },
+        first: {
+            anchor: "elbow",
+            at: fromShoulder(v(-0.12, -1, 0.2), 0.218),
+            face: v(-1, 0, 0),
+            forearm: v(0, -0.342, -0.94),
+            follow: 0,
+        },
+        third: {
+            anchor: "elbow",
+            at: fromShoulder(v(-0.12, -1, 0.2), 0.218),
+            face: v(-1, 0, 0),
+            forearm: v(0, -0.342, -0.94),
+            follow: 0,
+        },
     },
 };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const wrap = (angle: number) => THREE.MathUtils.euclideanModulo(angle + Math.PI, Math.PI * 2) - Math.PI;
+
+/** The plate's basis (side, up, face), the face laid square to the forearm and the forearm at `phi` in the plate's axes. */
+function plateBasis(forearm: THREE.Vector3, face: THREE.Vector3, phi: number, previous: THREE.Vector3): THREE.Quaternion {
+    const f = forearm.clone().normalize();
+    const n = face.clone();
+    if (Math.abs(n.dot(f)) > 0.98) n.copy(previous);
+    const z = n.addScaledVector(f, -n.dot(f)).normalize();
+    const g = new THREE.Vector3().crossVectors(z, f);
+    const cos = Math.cos(phi);
+    const sin = Math.sin(phi);
+    const side = f.clone().multiplyScalar(cos).addScaledVector(g, -sin);
+    const up = f.clone().multiplyScalar(sin).addScaledVector(g, cos);
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, z));
+}
 
 function orientation(upInput: THREE.Vector3, faceInput: THREE.Vector3): THREE.Quaternion {
     const face = faceInput.clone().normalize();
@@ -42,31 +118,60 @@ function orientation(upInput: THREE.Vector3, faceInput: THREE.Vector3): THREE.Qu
     return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, face));
 }
 
-function poseTransform(
+/** How far the plate sits out from the fist (ShieldUp.gripDepth). */
+const depthOf = (model: THREE.Object3D) => (model.userData.gripDepth as number | undefined) ?? 0;
+
+/** The shield model's forearm angle in its plate (ShieldUp.forearmPhi). */
+export function modelPhi(model: THREE.Object3D): number {
+    return (model.userData.forearmPhi as number | undefined) ?? ACROSS_PHI;
+}
+
+function poseTarget(
     model: THREE.Object3D,
     name: ShieldPoseName,
     mode: "first" | "third",
     pitch: number,
     lowered: number,
-): Transform {
+    forearmLength: number,
+): ArmTarget {
     const pose = POSES[name][mode];
-    const q = orientation(pose.up, pose.face);
-    const top = pose.top.clone();
-    if (mode === "third") {
-        const correction = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch * (1 - pose.follow));
-        top.applyQuaternion(correction);
-        q.premultiply(correction);
+    const phi = modelPhi(model);
+    let plate: THREE.Quaternion;
+    let forearm: THREE.Vector3;
+    if (pose.forearm) {
+        // The pose's forearm is laid out for a handle straight across (ACROSS_PHI). A handle at another
+        // angle turns the forearm about the face by the difference, so the fist stays in the handle and
+        // the plate stands as upright as a kite's: the fist a little higher or lower, not the shield tipped.
+        const face = pose.face.clone().normalize();
+        forearm = pose.forearm.clone().normalize();
+        forearm.applyAxisAngle(face.addScaledVector(forearm, -face.dot(forearm)).normalize(), phi - ACROSS_PHI);
+        plate = plateBasis(forearm, pose.face, phi, pose.face);
+    } else {
+        // An upright plate facing `face`; the forearm crosses it at the handle's angle.
+        plate = orientation(UP, pose.face);
+        forearm = v(Math.cos(phi), Math.sin(phi), 0).applyQuaternion(plate);
     }
-    top.y -= LOWER_DROP * lowered;
-    const modelTop = model.userData.top as THREE.Vector3;
-    const position = top.sub(modelTop.clone().applyQuaternion(q));
-    return { position, quaternion: q };
+    const face = v(0, 0, 1).applyQuaternion(plate);
+    const fist =
+        pose.anchor === "elbow"
+            ? pose.at.clone().addScaledVector(forearm, forearmLength)
+            : pose.at.clone().sub(v(0, 0, depthOf(model)).add(model.userData.top as THREE.Vector3).applyQuaternion(plate));
+    if (pose.follow < 1) {
+        const correction = new THREE.Quaternion().setFromAxisAngle(AXIS_X, -pitch * (1 - pose.follow));
+        fist.applyQuaternion(correction);
+        forearm.applyQuaternion(correction);
+        face.applyQuaternion(correction);
+    }
+    fist.y -= LOWER_DROP * lowered;
+    return { fist, forearm: forearm.normalize(), face, phi };
 }
 
-function transformed(from: Transform, to: Transform, weight: number): Transform {
+function blended(from: ArmTarget, to: ArmTarget, weight: number): ArmTarget {
     return {
-        position: from.position.clone().lerp(to.position, weight),
-        quaternion: from.quaternion.clone().slerp(to.quaternion, weight),
+        fist: from.fist.clone().lerp(to.fist, weight),
+        forearm: from.forearm.clone().lerp(to.forearm, weight).normalize(),
+        face: from.face.clone().lerp(to.face, weight).normalize(),
+        phi: from.phi + wrap(to.phi - from.phi) * weight,
     };
 }
 
@@ -84,7 +189,13 @@ function corners(box: THREE.Box3): THREE.Vector3[] {
     ];
 }
 
-/** Poses a worn shield on the left hand in first and third person. */
+/**
+ * Poses a worn shield on the left forearm in first and third person. `update` chooses an arm target
+ * per pose (where the fist goes and which way the forearm and the plate point); `armTarget` hands it
+ * to the avatar, and once the arm is posed `attach` lays the plate along the actual forearm: the fist
+ * in the shield's handle and the forearm across the back of the plate at the handle's angle, so the
+ * shield can neither float off the arm nor be pierced by it.
+ */
 export class ShieldView {
     private readonly holder = new THREE.Group();
     private readonly models = new Map<number, THREE.Object3D>();
@@ -97,14 +208,19 @@ export class ShieldView {
     private idleFor = 0;
     private clashing = 0;
     private clock = 0;
-    private blendFrom: Transform | undefined;
+    private target: ArmTarget | undefined;
+    private blendFrom: ArmTarget | undefined;
     private blendTime = 0;
     private blendLength = SHIELD_BLEND;
+    /** The last plate face used, for when the wanted face lies along the forearm. */
+    private readonly lastFace = new THREE.Vector3(0, 0, -1);
 
     constructor(
         private readonly camera: THREE.Camera,
         private readonly bodyAim: THREE.Object3D,
         private readonly loadModel: (cacheId: number) => Promise<THREE.Object3D> | undefined,
+        /** The body's forearm, elbow joint to hand socket (Avatar.leftForearmLength), for elbow-anchored poses. */
+        private readonly forearmLength: number,
     ) {
         this.holder.rotation.order = "YXZ";
         camera.add(this.holder);
@@ -153,9 +269,11 @@ export class ShieldView {
         const modeChanged = mode !== this.mode;
         if (poseChanged) {
             this.poseName = nextPose;
-            this.blendFrom = {
-                position: this.holder.position.clone(),
-                quaternion: this.holder.quaternion.clone(),
+            this.blendFrom = this.target && {
+                fist: this.target.fist.clone(),
+                forearm: this.target.forearm.clone(),
+                face: this.target.face.clone(),
+                phi: this.target.phi,
             };
             this.blendTime = 0;
             this.blendLength = nextPose === "block" || previousPose === "block" ? SHIELD_BLEND : RELAX_BLEND;
@@ -180,43 +298,57 @@ export class ShieldView {
         }
         this.current = model;
         if (model.parent !== this.holder) this.holder.add(model);
+        // The plate sits out from the fist far enough that its back clears the forearm.
+        model.position.set(0, 0, depthOf(model));
         this.holder.visible = true;
 
         const parent = mode === "first" ? this.camera : this.bodyAim;
         if (this.holder.parent !== parent) parent.add(this.holder);
-        const target = poseTransform(model, this.poseName, mode, this.bodyAim.rotation.x, state.lowered);
+        const goal = poseTarget(model, this.poseName, mode, this.bodyAim.rotation.x, state.lowered, this.forearmLength);
         if (modeChanged || !this.blendFrom) {
-            this.holder.position.copy(target.position);
-            this.holder.quaternion.copy(target.quaternion);
+            this.target = goal;
             this.blendFrom = undefined;
-        } else if (this.blendFrom) {
-            this.blendTime = Math.min(this.blendLength, this.blendTime + dt);
-            const weight = smooth(this.blendTime / this.blendLength);
-            const blended = transformed(this.blendFrom, target, weight);
-            this.holder.position.copy(blended.position);
-            this.holder.quaternion.copy(blended.quaternion);
-            if (this.blendTime >= this.blendLength) this.blendFrom = undefined;
         } else {
-            this.holder.position.copy(target.position);
-            this.holder.quaternion.copy(target.quaternion);
+            this.blendTime = Math.min(this.blendLength, this.blendTime + dt);
+            this.target = blended(this.blendFrom, goal, smooth(this.blendTime / this.blendLength));
+            if (this.blendTime >= this.blendLength) this.blendFrom = undefined;
         }
+        // A clash rattles the plate (in `attach`) and dies away.
+        this.clashing = this.clashing > 1e-3 ? this.clashing * Math.exp(-CLASH_DECAY * dt) : 0;
+    }
+
+    /**
+     * Where the shield wants the left fist and which way the forearm should point, in world space: the
+     * avatar poses its arm to these, then `attach` lays the plate along the arm as posed. False when
+     * no shield is drawn.
+     */
+    armTarget(outFist: THREE.Vector3, outForearm: THREE.Vector3): boolean {
+        const parent = this.holder.parent;
+        if (!this.holder.visible || !this.target || !parent) return false;
+        parent.updateWorldMatrix(true, false);
+        outFist.copy(this.target.fist).applyMatrix4(parent.matrixWorld);
+        outForearm.copy(this.target.forearm).applyQuaternion(parent.getWorldQuaternion(new THREE.Quaternion()));
+        return true;
+    }
+
+    /** Lays the plate on the arm as posed: `fist` and `forearm` are world space (Avatar.leftHand). */
+    attach(fist: THREE.Vector3, forearm: THREE.Vector3): void {
+        const parent = this.holder.parent;
+        if (!this.holder.visible || !this.target || !parent) return;
+        parent.updateWorldMatrix(true, false);
+        const parentQuaternion = parent.getWorldQuaternion(new THREE.Quaternion());
+        const face = this.target.face.clone().applyQuaternion(parentQuaternion);
+        const world = plateBasis(forearm, face, this.target.phi, this.lastFace);
+        this.lastFace.set(0, 0, 1).applyQuaternion(world);
+        this.holder.position.copy(parent.worldToLocal(fist.clone()));
+        this.holder.quaternion.copy(parentQuaternion.invert().multiply(world));
         if (this.clashing > 1e-3) {
             const a = this.clashing;
             this.holder.position.x += Math.sin(this.clock * 95) * CLASH_RATTLE * a;
             this.holder.position.y += Math.cos(this.clock * 83) * CLASH_RATTLE * a;
             this.holder.position.z += CLASH_KNOCK * a;
             this.holder.rotateZ(Math.sin(this.clock * 77) * CLASH_TWIST * a);
-            this.clashing *= Math.exp(-CLASH_DECAY * dt);
-        } else {
-            this.clashing = 0;
         }
-    }
-
-    /** World position of the left-hand grip when the shield is drawn. */
-    gripPoint(out: THREE.Vector3): THREE.Vector3 | undefined {
-        if (!this.holder.visible || !this.holder.parent) return undefined;
-        this.holder.updateWorldMatrix(true, false);
-        return out.setFromMatrixPosition(this.holder.matrixWorld);
     }
 
     clash(strength: number): void {
@@ -227,6 +359,10 @@ export class ShieldView {
     worldCorners(): THREE.Vector3[] {
         if (!this.current || !this.holder.visible) return [];
         this.holder.updateWorldMatrix(true, false);
-        return corners(this.current.userData.box as THREE.Box3).map((point) => point.applyMatrix4(this.holder.matrixWorld));
+        const depth = depthOf(this.current);
+        return corners(this.current.userData.box as THREE.Box3).map((point) => {
+            point.z += depth;
+            return point.applyMatrix4(this.holder.matrixWorld);
+        });
     }
 }

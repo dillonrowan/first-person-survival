@@ -3,10 +3,12 @@ import * as THREE from "three";
 import type { CacheShieldInfo } from "../world/CacheShieldFormat";
 import type { NpcModelData, NpcMeshData } from "../world/NpcFormat";
 import { toThree } from "./CacheWeaponModel";
+import { forearmPhi, gripDepth, shieldRoll } from "./ShieldUp";
 
 /**
- * Rotates a worn shield into its contract: grip at the origin, top edge along +Y and outer face
- * along +Z.
+ * Rotates a worn shield into its seed contract: grip at the origin, RS up along +Y and outer face
+ * along +Z. `createCacheShieldModel` then rolls it about the face so its long axis is up
+ * (ShieldUp.shieldRoll).
  */
 export function cacheShieldOrientation(info: Pick<CacheShieldInfo, "face" | "up">): THREE.Quaternion {
     const face = new THREE.Vector3(info.face[0], -info.face[1], -info.face[2]).normalize();
@@ -72,8 +74,17 @@ export function createCacheShieldModel(
         ...contractPoints(info, data.opaque.positions, orientation),
         ...contractPoints(info, data.transparent.positions, orientation),
     ];
+    // The opaque mesh's vertices come first in `points`, then the transparent mesh's.
+    const offset = data.opaque.positions.length / 4;
+    const triangles = [...data.opaque.indices, ...Array.from(data.transparent.indices, (i) => i + offset)];
+    // Stand the plate upright: its long axis is up, whatever way the base pose held it.
+    const roll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), shieldRoll(points, triangles, info.cacheId));
+    shield.quaternion.premultiply(roll);
+    for (const point of points) point.applyQuaternion(roll);
     const box = new THREE.Box3().setFromPoints(points);
     shield.userData.box = box;
     shield.userData.top = new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, 0);
+    shield.userData.forearmPhi = forearmPhi(shield.quaternion);
+    shield.userData.gripDepth = gripDepth(points, triangles, shield.userData.forearmPhi as number);
     return shield;
 }

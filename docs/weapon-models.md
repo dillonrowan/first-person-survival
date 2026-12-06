@@ -78,3 +78,42 @@ each shield's outward face from its mesh and lays RS up into the plate (R1), fal
 forward for flat models. `tools/blender/export_worn.ts` dumps worn cache models for measurement;
 `tools/blender/shield_grip.py` searches the common grip and previews the frames, and
 `tools/blender/shield_contract.py` previews the exported orientation in front and side views.
+
+### Upright at load time, and held by the handle
+
+`ShieldFrame`'s R1 up (RS up laid into the plate) is only the seed: in the base pose most elongated
+shields lie with their long axis front to back, so held by that up they would be on their side.
+`createCacheShieldModel` therefore rolls each plate about its face by `ShieldUp.shieldRoll`. The plate's
+shape is measured by area, each triangle weighted by its area seen face on, so painted patterns (which
+crowd vertices into one part of a plate) do not tip it. Plates whose aspect is at least
+`SHIELD_LONG_ASPECT` (1.1) get their long axis as up: lying across, as the base pose lays kites, the top
+is the end towards contract -X (RS -Z), a kite's wide end; already up and down, the top stays at +Y.
+Rounder plates (the wards, round shields and the Twisted buckler) keep the seed. `SHIELD_UP_OVERRIDES`
+is there for exceptions; none are needed.
+
+In the base pose the left forearm hangs straight down through each shield's handle, so the model records
+where the forearm crosses the plate: `userData.forearmPhi` (`ShieldUp.forearmPhi`), its angle in the
+plate. On 211 of the 234 models it lies across the long axis, within 20 degrees of `ACROSS_PHI`
+(-168 degrees, the models' median); OSRS NPCs holding elongated shields keep their forearm across the
+plate the same way (a median 77 degrees from its long axis over 113 of them). Those keep their own
+angle, so the fist stays in the handle; the rest (round plates, whose handle runs up and down, and a few
+odd models) are held across at `ACROSS_PHI`. `userData.gripDepth` (`ShieldUp.gripDepth`) is how far the
+plate sits out from the fist so that, along the forearm from just past the handle to the elbow, the
+plate's front-most surface is at least `FOREARM_RADIUS` (0.07) out: the forearm may pass behind the face,
+through the shield's straps, but never shows in front of it (kite wings fold back towards the arm).
+Most plates need none; the most is 0.063. `ShieldView` sets it as the model's z offset. No export is
+needed for any of this.
+
+`tools/blender/export_shield_contracts.ts` dumps every shield as the game builds it and
+`tools/blender/shield_up_grid.py` renders them all in pages of 48 (check that each is upright after a
+change to the up rule). `tools/blender/export_shield_hold.ts` poses the player's body with a shield (or
+`all`: one of every model) in each third-person pose exactly as `main.ts` does.
+`tools/blender/shield_hold.py` measures every hold: body vertices showing through the plate's face, by
+bone (only the left forearm may, and by little), mesh contact by bone, how far the plate is from upright,
+the forearm against the plate, how low the shield reaches and the shoulder slide; with `RENDER` it also
+renders front and side views beside the Guard of `hit_reactions.blend`.
+`tools/blender/shield_hold_views.py` renders the holds as the third-person camera sees them, or from the
+front, the left or close behind the shoulder, in pages for the whole catalogue. After changing the poses
+or the shield rules, run the export with `all`, the measurements, and the front pages, and look at
+every shield.
+
