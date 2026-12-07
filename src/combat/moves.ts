@@ -1,4 +1,5 @@
 import { units } from "../player/MoveMath";
+import { DOUBLE_SLASH_TIME } from "./DoubleSlash";
 import { tuning } from "./tuning";
 import type { MeleeFamily, WeaponFamily } from "./weapons";
 
@@ -17,6 +18,11 @@ export type HitEvent = {
     breaksParry: boolean;
     stunChance: number;
     fallChance: number;
+    /**
+     * Fraction of the move's damage this hit deals (default 1). A move whose hits split one blow
+     * between them, so it does no more damage per second than a single hit would. [design]
+     */
+    share?: number;
 };
 
 export type MoveKind = "quick" | "power" | "rush" | "fall" | "trample" | "huge";
@@ -146,7 +152,10 @@ const QUICK_TIMES = [t(0.4, ray(0.12, 0.26, 10)), t(0.4, ray(0.12, 0.26, -10))];
 const TIMES = {
     swordQuick: QUICK_TIMES,
     swordPower: {
-        default: t(1.067, ray(0.133, 0.233, -45)),
+        // Standing still: the slash from high right to low left, then back from left to right.
+        // The second ray is the first-person left-to-right cut's contact window as DoubleSlash.ts
+        // places it after the slash. [design]
+        default: t(DOUBLE_SLASH_TIME.total, ray(0.133, 0.233, -45), ray(DOUBLE_SLASH_TIME.backOn, DOUBLE_SLASH_TIME.backOff, 10)),
         L: t(0.8, ray(0.033, 0.2)),
         R: t(1.033, ray(0.2, 0.433, 45)),
         B: t(1.267, thrust(0.233)),
@@ -288,7 +297,15 @@ const BASE_SETS: Record<MeleeFamily, MoveSet> = {
     sword: {
         quick: quickMoves(),
         power: {
-            default: { ...power([0, 1, 0], 3), id: "power" },
+            // Standing still: two slashes, there and back, splitting one power blow. [design]
+            default: {
+                ...power([0, 1, 0], 3),
+                id: "power",
+                hits: [
+                    hit(1.5, [0, 1, 0], 1.5, { push: true, breaksParry: true, stunChance: 0.8, share: 0.5 }),
+                    hit(1.5, [0, -1, 0], 1.5, { push: true, breaksParry: true, stunChance: 0.8, share: 0.5 }),
+                ],
+            },
             L: { ...power([0, -1, 0], 3), id: "power_L" },
             R: { ...power([0, 1, 0], 1), id: "power_R" },
             B: { ...power([1, 0, 0], 3, 250), id: "power_B" },

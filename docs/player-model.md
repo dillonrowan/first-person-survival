@@ -65,7 +65,10 @@ first-person camera would be relative to the neck, turned with the view):
 - A strike follows its own attack ray: during the hit window the blade points along the ray as it
   sweeps, so what is seen to hit is what the hit trace tests. Before the window the arc runs back
   into a wind-up with the blade raised behind the shoulder, after it on into a follow-through, the
-  arm bent at both ends and straight at contact. Combos wind up from where the last strike ended;
+  arm bent at both ends and straight at contact. The wind-up reaches the ray at the ray's own
+  speed, and a power attack released from its charge swings at once. A move's later hit (the second
+  slash of the sword family's standing power attack) winds up only as far as a quick strike, so the
+  blade stays in front of the far shoulder. Combos wind up from where the last strike ended;
   a finished swing eases back to the guard. Charging holds the power attack's wind-up; blocking
   holds the blade across in front of the face.
 - Holds stay at the body whatever the player looks at; strikes tilt with most of the view's pitch.

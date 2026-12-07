@@ -1108,6 +1108,7 @@ export class PlayerCombat {
                               target,
                               this.swingAttack,
                               tuning.osrsMoveFactor[move.kind] *
+                                  (hit.share ?? 1) *
                                   osrsHitboxMultiplier(arcHit.height) *
                                   (target.inCombat ? 1 : tuning.osrsUnawareMultiplier),
                               hit,

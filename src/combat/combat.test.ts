@@ -262,13 +262,16 @@ describe("hit zones (spec 18.3)", () => {
 
 describe("damage", () => {
     const quick = MOVE_SETS.sword.quick[0].hits[0];
-    const powerHit = MOVE_SETS.sword.power.default.hits[0];
+    // A one-hit power slash (the standing one splits its blow over two hits).
+    const powerHit = MOVE_SETS.sword.power.R.hits[0];
 
     it("follows WDmg × HitPow × strength with armour, piercing and awareness", () => {
         expect(damageAmount(sword, quick, { armour: 0 })).toBeCloseTo(21, 9);
         expect(damageAmount(sword, powerHit, { armour: 0 })).toBeCloseTo(45, 9);
         expect(damageAmount(sword, quick, { armour: 0.5 })).toBeCloseTo(21 * (1 - 0.5 * 0.9), 9);
         expect(damageAmount(sword, quick, { armour: 0, unaware: true })).toBeCloseTo(63, 9);
+        // Each of the standing power attack's two hits deals its share of the blow.
+        expect(damageAmount(sword, MOVE_SETS.sword.power.default.hits[1], { armour: 0 })).toBeCloseTo(22.5, 9);
     });
 
     it("sizes reactions by fraction of max health", () => {

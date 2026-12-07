@@ -61,13 +61,15 @@ export type DamageResult = {
 
 /**
  * Damage of one hit (docs/combat-movement-spec.md 5.2, a design formula built on the game's
- * inputs): WDmg × HitPow × strength × (1 − armour × (1 − piercing)) × awareness × difficulty.
+ * inputs): WDmg × HitPow × share × strength × (1 − armour × (1 − piercing)) × awareness × difficulty.
+ * `share` splits one blow between a move's hits (moves.ts HitEvent).
  */
 export function damageAmount(weapon: WeaponDef, hit: HitEvent, ctx: DamageContext = {}): number {
     const armour = Math.min(1, Math.max(0, ctx.armour ?? tuning.baseArmour));
     return (
         weapon.damage *
         hit.hitPow *
+        (hit.share ?? 1) *
         tuning.strengthScale *
         (1 - armour * (1 - weapon.piercing)) *
         (ctx.unaware ? tuning.unawareMultiplier : 1) *

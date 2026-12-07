@@ -5,6 +5,7 @@ import { blockPose, BodyPose, chargePose, guardPose, heldToolPose, lerpBodyPose,
 import { BowString } from "./BowString";
 import { CrossbowRig } from "./CrossbowRig";
 import { DM_CLIPS, DmClip } from "./DmKeyframes";
+import { DOUBLE_SLASH_CLIP } from "./DoubleSlash";
 import type { KickController } from "./Kick";
 import { BLOCKED_CLIP, LODGE_CLIP, LODGE_FPS } from "./LodgeClip";
 import type { MeleeController } from "./MeleeController";
@@ -311,6 +312,11 @@ function lodgedPose(contact: Pose, lodged: NonNullable<MeleeController["lodged"]
 
 const powerDir = (move: MoveDef): PowerDirection => (move.id.split("_")[1] as PowerDirection | undefined) ?? "default";
 
+/** A power attack's clip: the sword family's standing one is two slashes (DoubleSlash.ts). */
+function powerClip(family: keyof typeof DM_CLIPS, dir: PowerDirection): DmClip {
+    return family === "sword" && dir === "default" ? DOUBLE_SLASH_CLIP : DM_CLIPS[family].power[dir];
+}
+
 /**
  * The clip one swing plays at `elapsed` seconds into its timeline: quick strikes play their
  * paired Dark Messiah strike warped onto the hit window, the rest their own layer end to end.
@@ -330,7 +336,7 @@ function swingClip(
         const window = { on: timeline.windup, off: timeline.windup + timeline.active };
         return { clip, time: warp(Math.min(elapsed, total), window, pair, clipLength(clip)), quick: pair.clip };
     }
-    const clip = move.kind === "power" ? clips.power[powerDir(move)] : clips[move.kind];
+    const clip = move.kind === "power" ? powerClip(family, powerDir(move)) : clips[move.kind];
     return { clip, time: (Math.min(elapsed, total) / total) * clipLength(clip), quick: -1 };
 }
 

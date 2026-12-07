@@ -142,13 +142,22 @@ const smooth = (t: number) => {
 };
 const easeOut = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
 
-/** Goes from `from` to the strike's coil, then accelerates along the arc into the ray (w 0..1). */
-function windUp(from: Hold, ray: Ray, sign: number, coil: number, w: number): Hold {
-    if (w < GATHER) {
-        return lerpHold(from, strike(ray, sign, coil), smooth(w / GATHER));
+/**
+ * Goes from `from` to the strike's coil, then accelerates along the arc into the ray (w 0..1 over
+ * `lead` seconds). It reaches the ray at the ray's own speed, so the blade does not whip in and
+ * then brake at contact. Already at the coil (released from a charge held there), it goes at once.
+ */
+function windUp(from: Hold, ray: Ray, sign: number, coil: number, w: number, lead: number): Hold {
+    const coiled = strike(ray, sign, coil);
+    const gather = from.hand.distanceTo(coiled.hand) < 0.02 && from.blade.angleTo(coiled.blade) < 0.1 ? 0 : GATHER;
+    if (w < gather) {
+        return lerpHold(from, coiled, smooth(w / gather));
     }
-    const s = ((w - GATHER) / (1 - GATHER)) ** 2;
-    return strike(ray, sign, coil * (1 - s));
+    const s = (w - gather) / (1 - gather);
+    // Cubic Hermite from the coil (at rest) to the ray's start (at the sweep's rate, in arc per s).
+    const end = Math.min(3 * -coil, (lead * (1 - gather)) / Math.max(1e-6, ray.off - ray.on));
+    const u = coil * (2 * s ** 3 - 3 * s ** 2 + 1) + end * (s ** 3 - s ** 2);
+    return strike(ray, sign, u);
 }
 
 /** The ray and sweep direction of a move's hit `index`. */
@@ -158,9 +167,14 @@ function rayOf(move: MoveDef, rays: Ray[], index: number): { ray: Ray; sign: num
     return { ray, sign: hit ? raySign(ray, hit.impact) : 1 };
 }
 
-/** How far back along `ray` a move winds up (negative) with `lead` seconds before it (COIL_RATE). */
-function coilOf(move: MoveDef, ray: Ray, lead: number): number {
-    const depth = move.kind === "quick" ? -QUICK_COIL : -POWER_COIL;
+/**
+ * How far back along `ray` a move winds up (negative) with `lead` seconds before it (COIL_RATE).
+ * A follow-on hit (`followOn`, the second slash of a double) winds up only as far as a quick
+ * strike: a full power coil would carry the blade round behind the far shoulder. [design: checked
+ * in Blender with tools/blender/double_slash.py]
+ */
+function coilOf(move: MoveDef, ray: Ray, lead: number, followOn = false): number {
+    const depth = move.kind === "quick" || followOn ? -QUICK_COIL : -POWER_COIL;
     return -Math.min(depth, (COIL_RATE * lead) / Math.max(1e-6, ray.off - ray.on));
 }
 
@@ -247,7 +261,7 @@ export function swingPose(move: MoveDef, timeline: Timeline, elapsed: number, st
     const first = rayOf(move, rays, 0);
     if (e < rays[0].on) {
         const coil = coilOf(move, first.ray, first.ray.on);
-        hold = aimed(windUp(aimedInverse(from, pitch), first.ray, first.sign, coil, e / rays[0].on), pitch);
+        hold = aimed(windUp(aimedInverse(from, pitch), first.ray, first.sign, coil, e / rays[0].on, rays[0].on), pitch);
         return toFrame(hold, pitch);
     }
     for (let i = 0; i < rays.length; i++) {
@@ -263,8 +277,8 @@ export function swingPose(move: MoveDef, timeline: Timeline, elapsed: number, st
             const carried = strike(ray, sign, 1 + 0.4 * easeOut(Math.min(1, k / 0.4)));
             if (k < 0.4) return toFrame(aimed(carried, pitch), pitch);
             const n = rayOf(move, rays, i + 1);
-            const coil = coilOf(move, n.ray, 0.6 * (next.on - ray.off));
-            hold = windUp(strike(ray, sign, 1.4), n.ray, n.sign, coil, (k - 0.4) / 0.6);
+            const coil = coilOf(move, n.ray, 0.6 * (next.on - ray.off), true);
+            hold = windUp(strike(ray, sign, 1.4), n.ray, n.sign, coil, (k - 0.4) / 0.6, 0.6 * (next.on - ray.off));
             return toFrame(aimed(hold, pitch), pitch);
         }
     }
