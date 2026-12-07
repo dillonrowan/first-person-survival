@@ -10,6 +10,7 @@ import type { KickController } from "./Kick";
 import { BLOCKED_CLIP, LODGE_CLIP, LODGE_FPS } from "./LodgeClip";
 import type { MeleeController } from "./MeleeController";
 import type { MoveDef, PowerDirection } from "./moves";
+import { clearWeapon, eyeClearance, heldPitch, heldPoints } from "./TorsoClearance";
 import { castFrame, castStyle, OFF_HAND_REST } from "./CastGesture";
 import { createPlaceholderWeapon } from "./PlaceholderWeapons";
 import { tuning } from "./tuning";
@@ -217,6 +218,7 @@ function warp(t: number, swing: { on: number; off: number }, clip: { on: number;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const PITCH_AXIS = new THREE.Vector3(1, 0, 0);
 function lerpPose(a: Pose, b: Pose, t: number): Pose {
     const s = smooth(Math.min(1, Math.max(0, t)));
     return { pos: a.pos.clone().lerp(b.pos, s), quat: a.quat.clone().slerp(b.quat, s) };
@@ -417,6 +419,11 @@ export class WeaponView {
         private readonly bodyAim?: THREE.Object3D,
         /** The model of a weapon exported from the cache, undefined for other weapons. */
         private readonly loadCacheModel?: (weaponId: string) => Promise<THREE.Object3D> | undefined,
+        /**
+         * Avatar.bodyFrame: in first person the held item is kept out of the torso in it (TorsoClearance)
+         * when looking down. With `bodyAim`, which stands for the camera there.
+         */
+        private readonly bodyFrame?: THREE.Object3D,
     ) {
         this.holder.rotation.order = "YXZ";
         camera.add(this.holder);
@@ -711,6 +718,15 @@ export class WeaponView {
         }
         this.holder.position.copy(pose.pos);
         this.holder.quaternion.copy(pose.quat);
+        const pitch = this.bodyAim?.rotation.x ?? 0;
+        if (firstPerson && weapon.family !== "bow" && weapon.family !== "crossbow" && heldPitch(pitch) !== pitch) {
+            // Looking far down, the item stays out in front of the chest rather than following the
+            // eyes down into it: posed for the view at heldPitch, turned about the eyes. (Bows and
+            // crossbows aim along the line of sight.)
+            const turn = new THREE.Quaternion().setFromAxisAngle(PITCH_AXIS, heldPitch(pitch) - pitch);
+            this.holder.position.applyQuaternion(turn);
+            this.holder.quaternion.premultiply(turn);
+        }
         if (this.skillSwing !== undefined) {
             // A tool swing (raking): tip forward and down once per tool cycle.
             const s = Math.sin(Math.PI * this.skillSwing);
@@ -742,6 +758,30 @@ export class WeaponView {
             this.clashing *= Math.exp(-CLASH_DECAY * dt);
         } else {
             this.clashing = 0;
+        }
+        if (firstPerson && this.bodyAim && this.bodyFrame && this.current && this.lowered < 1) {
+            // Keep the item out of the torso with the hand on its grip (the holder's origin): moved
+            // ahead near the grip, a long one tilted about it (less as it is put away, when it drops
+            // out of view on purpose).
+            const weight = 1 - this.lowered;
+            const model = this.current;
+            const viewPoints = () => {
+                this.holder.updateMatrix();
+                const toView = this.holder.matrix.clone().multiply(model.matrix);
+                return heldPoints(model).map((p) => p.clone().applyMatrix4(toView));
+            };
+            const shift = new THREE.Vector3();
+            const tilt = new THREE.Quaternion();
+            if (weapon.family !== "bow" && weapon.family !== "crossbow") {
+                // Not drawn back into the face either (a bow's string and a crossbow's stock are held
+                // there on purpose, aimed along the line of sight).
+                eyeClearance(viewPoints(), this.holder.position, shift, tilt);
+                this.holder.quaternion.premultiply(new THREE.Quaternion().slerp(tilt, weight));
+                this.holder.position.addScaledVector(shift, weight);
+            }
+            clearWeapon(viewPoints(), this.holder.position, this.bodyAim, this.bodyFrame, shift, tilt);
+            this.holder.position.addScaledVector(shift, weight);
+            this.holder.quaternion.premultiply(new THREE.Quaternion().slerp(tilt, weight));
         }
         // Impact jolt: a quick decaying shudder of the view.
         if (this.shake > 1e-3) {

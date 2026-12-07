@@ -461,6 +461,7 @@ async function main(): Promise<void> {
                 return createCacheWeaponModel(info, data, materials);
             })();
         },
+        avatar.bodyFrame,
     );
     /** Worn shields from the cache, by item id. */
     const shieldInfos = new Map<number, CacheShieldInfo>();

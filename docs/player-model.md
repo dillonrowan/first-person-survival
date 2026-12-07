@@ -98,7 +98,11 @@ The fist is always in the shield's handle and the forearm crosses the plate at t
 (`ShieldUp.forearmPhi`), so a shield stands upright with the forearm about level, as a person holds
 one. In third person the poses set the elbow and the forearm's direction; each shield turns the forearm
 by its own handle's angle, so every shield stands alike (upright within a degree in guard and block). In
-first person block and guard set the plate's top edge in the view and stand it upright. Blending between
+first person block and guard set the plate's top edge in the view and stand it upright; looking down, they
+follow the view's pitch only partly below `HELD_PITCH_MIN` (`heldPitch`), so the shield stays in front
+of the chest, and anything still in the torso moves the fist (and so the arm and plate) level ahead of
+the body until the plate clears it (`src/combat/TorsoClearance.ts`, which also keeps the held weapon
+clear, tilting a long one about its grip; see [weapon-models.md](weapon-models.md)). Blending between
 poses eases the fist, forearm and face. The poses' numbers are laid out against the body in Blender
 (`tools/blender/shield_hold.py` and `shield_hold_views.py`, for all 234 shield models), so a different
 player body means checking them again.

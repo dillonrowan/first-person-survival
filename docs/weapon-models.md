@@ -33,7 +33,21 @@ The weapon ids live in `src/combat/weapons.ts`:
   animations in the file are ignored.
   The character's right hand is put on the grip (see [player-model.md](player-model.md)). While a
   power attack is wound up, the grip is kept at least `GRIP_CLEAR_DISTANCE` from the eyes and
-  `GRIP_CLEAR_ANGLE` off the line of sight, so the hand does not block the view.
+  `GRIP_CLEAR_ANGLE` off the line of sight, so the hand does not block the view. Below
+  `HELD_PITCH_MIN` the pose follows only a share of the view's further pitch (`heldPitch`), so looking
+  down the item stays out in front of the chest, turned as the hand holds it. No part comes nearer the
+  eyes than `EYE_CLEARANCE`: the item moves out ahead of them as far as the arm follows
+  (`EYE_MAX_SHIFT`), and a long one (a big axe drawn back by the face) then tilts about its grip.
+  Last, the part within `GRIP_ZONE` of the grip that is still in the torso moves level ahead of the
+  body, and a long weapon's far end still in it (a polearm's butt by the legs) tilts clear about the
+  grip, so the hand stays on the grip (`src/combat/TorsoClearance.ts`; checked in Blender with
+  `tools/blender/export_fp_hold.ts` and `fp_hold.py`, and for every weapon with
+  `tools/blender/sweep_fp_weapons.ts`). Bows and crossbows aim along the line of sight and get only
+  the torso clearance.
+  Cache melee weapons with a haft (axes, battleaxes, pickaxes, warhammers, staves) are stood upright
+  at load: the straight run of thin slices through the grip is fitted with a line and the model turned
+  so it runs along +Y (`shaftLean` in `src/combat/CacheWeaponModel.ts`), so the haft, not the line to
+  the farthest point of the head, sits in the hand.
 - **Third person.** The model is parented to the character's `socket_hand_r` empty (see
   [player-model.md](player-model.md)), rotated so +Y points along the forearm. The character has no
   attack clips yet, so in third person the weapon is held still.

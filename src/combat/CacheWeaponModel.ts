@@ -5,6 +5,7 @@ import type { NpcModelData } from "../world/NpcFormat";
 import { RS_UNITS_PER_TILE } from "../world/WorldFormat";
 import { BowString } from "./BowString";
 import { CrossbowRig, magazineFaces, stringFaces } from "./CrossbowRig";
+import { sampleTriangles } from "./SurfaceSamples";
 
 /** RS units (y down, z south) to tiles in three.js axes, as the world vertex shader does. */
 export const toThree = ([x, y, z]: readonly number[]) =>
@@ -61,6 +62,23 @@ export function createCacheWeaponModel(
     const effect = materials.overlay ?? materials.transparent;
     const orientation = cacheWeaponOrientation(info);
     const crossbow = info.family === "crossbow";
+    if (info.family !== "bow" && !crossbow) {
+        // The exported blade runs to the farthest vertex, the corner of an axe's or a pick's head:
+        // stand the handle itself up instead.
+        // Standing it up changes which slices read as the handle: settle over a few rounds.
+        const surface = new Map<string, THREE.Vector3>();
+        for (const part of [data.opaque, data.transparent]) {
+            sampleTriangles([...contractPoints(info, part.positions, orientation)], part.indices, SHAFT_SAMPLE_STEP, surface);
+        }
+        const points = [...surface.values()];
+        const turn = new THREE.Quaternion();
+        for (let round = 0; round < SHAFT_ROUNDS; round++) {
+            const step = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -shaftLean(points));
+            points.forEach((p) => p.applyQuaternion(step));
+            turn.premultiply(step);
+        }
+        orientation.premultiply(turn);
+    }
     const parts = [
         { part: data.opaque, transparent: false },
         { part: data.transparent, transparent: true },
@@ -145,6 +163,68 @@ export function createCacheWeaponModel(
         }
     }
     return weapon;
+}
+
+/** Spacing of the surface points the handle is found from (tiles). */
+const SHAFT_SAMPLE_STEP = 0.01;
+/** Slices of the weapon from its butt, up to SHAFT_REACH of its length, read for the handle. */
+const SHAFT_SLICES = 12;
+const SHAFT_REACH = 0.85;
+/** A slice is part of the handle when no wider (edge to back, tiles) than the thinnest times this, plus SHAFT_SLACK. */
+const SHAFT_WIDTH = 1.6;
+const SHAFT_SLACK = 0.01;
+/** The furthest a weapon is turned to stand its handle up (radians). [design] */
+const SHAFT_MAX_TURN = 0.7;
+/** A haft runs at least this share of the way from the butt to the far end. */
+const SHAFT_HAFT = 0.4;
+/** Rounds of finding the handle and standing it up. */
+const SHAFT_ROUNDS = 3;
+
+/**
+ * How far (radians) the haft of a weapon in the contract (an axe's, a hammer's, a pick's) leans from +Y
+ * towards +Z (its edge). Along the weapon from its butt, the unbroken run of slices through the grip no
+ * wider front to back than the thinnest (the haft, not the head) is fitted with a line through their
+ * middles. 0 for a weapon without a haft: when that run is under four slices or stops short of
+ * SHAFT_HAFT of the way to the far end, as a sword's hilt stops at its guard (a curved blade is left
+ * as its tip points).
+ */
+export function shaftLean(points: readonly THREE.Vector3[]): number {
+    let top = 0;
+    let bottom = 0;
+    for (const p of points) {
+        top = Math.max(top, p.y);
+        bottom = Math.min(bottom, p.y);
+    }
+    const length = top - bottom;
+    if (top < 0.1) return 0;
+    const height = (length * SHAFT_REACH) / SHAFT_SLICES;
+    const lo = new Array<number>(SHAFT_SLICES).fill(Infinity);
+    const hi = new Array<number>(SHAFT_SLICES).fill(-Infinity);
+    for (const p of points) {
+        const i = Math.floor((p.y - bottom) / height);
+        if (i < 0 || i >= SHAFT_SLICES) continue;
+        lo[i] = Math.min(lo[i], p.z);
+        hi[i] = Math.max(hi[i], p.z);
+    }
+    const widths = lo.map((min, i) => (min <= hi[i] ? hi[i] - min : Infinity));
+    const thinnest = Math.min(...widths);
+    const thin = (i: number) => i >= 0 && i < SHAFT_SLICES && widths[i] <= thinnest * SHAFT_WIDTH + SHAFT_SLACK;
+    // The handle: the unbroken run of thin slices through the grip.
+    const grip = Math.floor(-bottom / height);
+    if (!thin(grip)) return 0;
+    let first = grip;
+    let last = grip;
+    while (thin(first - 1)) first--;
+    while (thin(last + 1)) last++;
+    // A sword's hilt stops at the guard; only a haft runs on most of the way to the head.
+    if (last - first + 1 < 4 || (last + 1) * height < length * SHAFT_HAFT) return 0;
+    const handle = Array.from({ length: last - first + 1 }, (_, k) => first + k).map((i) => ({ y: bottom + (i + 0.5) * height, mid: (lo[i] + hi[i]) / 2 }));
+    // Least squares: mid = a + b y.
+    const n = handle.length;
+    const my = handle.reduce((s, h) => s + h.y, 0) / n;
+    const mz = handle.reduce((s, h) => s + h.mid, 0) / n;
+    const b = handle.reduce((s, h) => s + (h.y - my) * (h.mid - mz), 0) / handle.reduce((s, h) => s + (h.y - my) ** 2, 0);
+    return THREE.MathUtils.clamp(Math.atan(b), -SHAFT_MAX_TURN, SHAFT_MAX_TURN);
 }
 
 /** A mesh's vertices in the weapon contract's space (tiles, grip at the origin). */

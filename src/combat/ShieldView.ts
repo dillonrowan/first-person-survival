@@ -10,6 +10,7 @@ import {
     RELAX_BLEND,
 } from "./WeaponView";
 import { ACROSS_PHI } from "./ShieldUp";
+import { heldPitch, heldPoints, torsoClearance } from "./TorsoClearance";
 
 export type ShieldPoseName = "block" | "guard" | "relaxed";
 
@@ -168,8 +169,9 @@ function poseTarget(
             ? pose.at.clone().addScaledVector(forearm, forearmLength)
             : pose.at.clone().sub(v(0, 0, depthOf(model)).add(model.userData.top as THREE.Vector3).applyQuaternion(plate));
     // `follow` of the view's pitch: the first-person camera already has all of it, the body frame none.
+    // In the camera, looking far down, the shield stays out in front of the chest (heldPitch).
     const inCamera = mode === "first" && pose.frame !== "body";
-    const turn = pitch * pose.follow - (inCamera ? pitch : 0);
+    const turn = inCamera ? heldPitch(pitch) * pose.follow - pitch : pitch * pose.follow;
     if (turn !== 0) {
         const correction = new THREE.Quaternion().setFromAxisAngle(AXIS_X, turn);
         fist.applyQuaternion(correction);
@@ -234,6 +236,8 @@ export class ShieldView {
     private blendLength = SHIELD_BLEND;
     /** The last plate face used, for when the wanted face lies along the forearm. */
     private readonly lastFace = new THREE.Vector3(0, 0, -1);
+    /** First person: how far the fist moves ahead to keep the plate out of the torso (TorsoClearance), in the camera. */
+    private readonly clear = new THREE.Vector3();
 
     constructor(
         private readonly camera: THREE.Camera,
@@ -340,6 +344,18 @@ export class ShieldView {
             this.target = blended(this.blendFrom, goal, smooth(this.blendTime / this.blendLength));
             if (this.blendTime >= this.blendLength) this.blendFrom = undefined;
         }
+        this.clear.set(0, 0, 0);
+        if (mode === "first" && state.lowered < 1) {
+            // Looking down, a plate posed in the view swings back into the torso: the fist (and so the
+            // arm and the plate) moves ahead of the body instead, less as the shield is put away.
+            const target = this.target;
+            model.updateMatrix();
+            const toView = new THREE.Matrix4()
+                .compose(target.fist, plateBasis(target.forearm, target.face, target.phi, this.lastFace), new THREE.Vector3(1, 1, 1))
+                .multiply(model.matrix);
+            const points = heldPoints(model).map((p) => p.clone().applyMatrix4(toView));
+            torsoClearance(points, this.viewFrame, this.bodyFrame, this.clear).multiplyScalar(1 - state.lowered);
+        }
         // A clash rattles the plate (in `attach`) and dies away.
         this.clashing = this.clashing > 1e-3 ? this.clashing * Math.exp(-CLASH_DECAY * dt) : 0;
     }
@@ -353,7 +369,7 @@ export class ShieldView {
         const parent = this.holder.parent;
         if (!this.holder.visible || !this.target || !parent) return false;
         parent.updateWorldMatrix(true, false);
-        outFist.copy(this.target.fist).applyMatrix4(parent.matrixWorld);
+        outFist.copy(this.target.fist).add(this.clear).applyMatrix4(parent.matrixWorld);
         outForearm.copy(this.target.forearm).applyQuaternion(parent.getWorldQuaternion(new THREE.Quaternion()));
         return true;
     }
