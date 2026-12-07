@@ -69,3 +69,8 @@ export const SWING_TWIST_MAX = 0.5;
 export const FP_SHIELD_SHOULDER_SLIDE = 0.6;
 /** Third person: the shield poses are laid out for the body, so the shoulder only takes up small differences between bodies. [design] */
 export const TP_SHIELD_SHOULDER_SLIDE = 0.05;
+/**
+ * Holding a shield, the chest turns with the weapon this much less (times the swing's twist): the
+ * shield stays across the front and the weapon works beside it. [design]
+ */
+export const SHIELD_TWIST_SCALE = 0.5;

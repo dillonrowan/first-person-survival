@@ -14,7 +14,7 @@ import os
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 SOURCE = globals()['HOLD_SOURCE']
 OUT_DIR = globals()['OUT_DIR']
@@ -94,11 +94,12 @@ scene.collection.objects.link(cam)
 scene.camera = cam
 
 
-def place_camera(eye, shoulder):
-    # The body faces +Y here; behind is -Y.
+def place_camera(eye, shoulder, view_yaw=0.0):
+    # The body faces +Y here; behind is -Y. The game camera sits behind the view, which the player may
+    # have turned from the body (view_yaw, + to the left: about +Z here too).
     if VIEW == 'game':
         at = eye
-        cam.location = eye + Vector((0, -1.5, 0.3))
+        cam.location = eye + Matrix.Rotation(view_yaw, 3, 'Z') @ Vector((0, -1.5, 0.3))
         cam_data.type = 'PERSP'
     elif VIEW == 'closeup':
         at = shoulder + Vector((0, 0.15, -0.25))
@@ -130,7 +131,7 @@ for number, page in enumerate(pages):
             continue
         body = mesh_object('body', c['body'])
         shield = mesh_object('shield', c['shield'])
-        place_camera(to_blender(c['eye']), to_blender(c['shoulder']))
+        place_camera(to_blender(c['eye']), to_blender(c['shoulder']), c.get('viewYaw', 0.0))
         scene.render.filepath = tmp
         bpy.ops.render.render(write_still=True, scene=scene.name)
         img = bpy.data.images.load(tmp, check_existing=False)

@@ -107,7 +107,9 @@ needed for any of this.
 `tools/blender/export_shield_contracts.ts` dumps every shield as the game builds it and
 `tools/blender/shield_up_grid.py` renders them all in pages of 48 (check that each is upright after a
 change to the up rule). `tools/blender/export_shield_hold.ts` poses the player's body with a shield (or
-`all`: one of every model) in each third-person pose exactly as `main.ts` does.
+`all`: one of every model) in each third-person pose exactly as `main.ts` does, the weapon held as
+`BodySwings` holds it beside a shield; `VIEW_YAW` (radians) turns the view from the body first, to check
+that looking around leaves the shield in place.
 `tools/blender/shield_hold.py` measures every hold: body vertices showing through the plate's face, by
 bone (only the left forearm may, and by little), mesh contact by bone, how far the plate is from upright,
 the forearm against the plate, how low the shield reaches and the shoulder slide; with `RENDER` it also

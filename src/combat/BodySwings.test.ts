@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
-import { blockPose, chargePose, guardPose, swingPose } from "./BodySwings";
+import { blockPose, chargePose, guardPose, shieldBlockPose, swingPose } from "./BodySwings";
 import { MOVE_SETS, timelineFor, type MoveDef } from "./moves";
 import { rayDirection, raySign } from "./SwingRay";
 
@@ -68,5 +68,22 @@ describe("third-person swings", () => {
         // Blade tipped down at ease, up in the guard.
         expect(BLADE.clone().applyQuaternion(ease.quat).y).toBeLessThan(0);
         expect(BLADE.clone().applyQuaternion(ready.quat).y).toBeGreaterThan(0);
+    });
+
+    it("waits beside a shield: the ready hold out at the right side, drawn back while the shield blocks", () => {
+        const ready = guardPose(0, 0);
+        const besideShield = guardPose(0, 0, true);
+        const drawnBack = shieldBlockPose(0);
+        // Further out to the right and further back than the open guard, clear of a raised shield's edge.
+        expect(besideShield.pos.x).toBeGreaterThan(ready.pos.x + 0.05);
+        expect(besideShield.pos.z).toBeGreaterThan(ready.pos.z + 0.05);
+        expect(drawnBack.pos.z).toBeGreaterThan(besideShield.pos.z + 0.05);
+        // Blade up in both, and within the arm's reach.
+        for (const pose of [besideShield, drawnBack]) {
+            expect(BLADE.clone().applyQuaternion(pose.quat).y).toBeGreaterThan(0);
+            expect(pose.pos.distanceTo(SHOULDER)).toBeLessThan(MAX_REACH);
+        }
+        // At ease it hangs as without a shield.
+        expect(guardPose(0, 1, true).pos.distanceTo(guardPose(0, 1).pos)).toBeLessThan(1e-6);
     });
 });

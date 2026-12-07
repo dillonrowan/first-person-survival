@@ -3,7 +3,8 @@ import { gunzipSync } from "node:zlib";
 import * as THREE from "three";
 
 import { Avatar } from "../../src/avatar/Avatar";
-import { TP_SHIELD_SHOULDER_SLIDE } from "../../src/avatar/avatarConfig";
+import { SHIELD_TWIST_SCALE, TP_SHIELD_SHOULDER_SLIDE } from "../../src/avatar/avatarConfig";
+import { guardPose, shieldBlockPose } from "../../src/combat/BodySwings";
 import { createCacheAvatar } from "../../src/avatar/CacheAvatar";
 import { createCacheShieldModel } from "../../src/combat/CacheShieldModel";
 import { toThree } from "../../src/combat/CacheWeaponModel";
@@ -17,6 +18,9 @@ import { decodeNpcModel } from "../../src/world/NpcFormat";
 // each third-person pose exactly as main.ts does, and dumps the skinned
 // body, the shield and the left arm's joints (three axes, tiles) for shield_hold.py. Writes nothing
 // under public/. Not a guarded export.
+// VIEW_YAW (radians, + turns the view left) turns the view from where the body faces, as when the
+// player looks around: idle, the body only follows past 50 degrees.
+const VIEW_YAW = Number(process.env.VIEW_YAW ?? 0);
 const [out, ...idArgs] = process.argv.slice(2);
 if (!out) throw new Error("Usage: export_shield_hold.ts <out.json> [cacheId ... | all]");
 const root = "public/world/";
@@ -81,7 +85,7 @@ function plate(model: THREE.Object3D): Mesh {
     return result;
 }
 
-const target = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, speed: 0, localForward: 0, grounded: true, flying: false };
+const target = { x: 0, y: 0, z: 0, yaw: VIEW_YAW, pitch: 0, speed: 0, localForward: 0, grounded: true, flying: false };
 const cases: object[] = [];
 const distinct = [...new Map(shields.map((s) => [s.file, s.cacheId])).values()];
 const ids = idArgs[0] === "all" ? distinct : idArgs.length > 0 ? idArgs.map(Number) : [1201, 1540, 21000];
@@ -92,8 +96,9 @@ for (const id of ids) {
         const avatar = new Avatar(asset);
         const model = createCacheShieldModel(info, decode(info.file), materials);
         const camera = new THREE.PerspectiveCamera();
-        const view = new ShieldView(camera, avatar.viewFrame, async () => model, avatar.leftForearmLength);
-        const state = { dt: 0.05, blocking: pose === "block", engaged: pose === "guard", lowered: 0 };
+        const view = new ShieldView(camera, avatar.viewFrame, avatar.bodyFrame, async () => model, avatar.leftForearmLength);
+        // Blocking counts as engaged in the game (main.ts): the body squares up to the view.
+        const state = { dt: 0.05, blocking: pose === "block", engaged: pose !== "relaxed", lowered: 0, pitch: 0 };
         // The model loads on a promise: drive the frames asynchronously below.
         cases.push({ id, name: info.name, pose, asset, avatar, view, state, model });
     }
@@ -108,6 +113,11 @@ async function main() {
         const frame = (dt: number) => {
             avatar.update(dt, target, "third", state.engaged);
             view.update(c.id, "third", true, { ...state, dt });
+            // The weapon as the game holds it beside a shield (BodySwings.guardPose; at ease when relaxed;
+            // drawn back while the shield blocks),
+            // the chest turning with it by SHIELD_TWIST_SCALE.
+            const weapon = (c.pose === "block" ? shieldBlockPose(0) : guardPose(0, c.pose === "relaxed" ? 1 : 0, true)).pos;
+            avatar.reachRightHand(avatar.viewFrame.localToWorld(weapon.clone()), avatar.viewFrame, SHIELD_TWIST_SCALE);
             if (view.armTarget(fist, forearm)) {
                 const elbow = fist.clone().addScaledVector(forearm, -avatar.leftForearmLength);
                 avatar.poseLeftArm(elbow, fist, TP_SHIELD_SHOULDER_SLIDE);
@@ -135,6 +145,8 @@ async function main() {
             face: new THREE.Vector3(0, 0, 1).applyQuaternion(q).toArray(),
             slide: avatar.lastLeftSlide,
             eye: world(avatar.viewFrame),
+            viewYaw: VIEW_YAW,
+            bodyYaw: avatar.bodyYaw,
         });
     }
     writeFileSync(out, JSON.stringify({ cases: finished }));

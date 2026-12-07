@@ -64,6 +64,17 @@ type Hold = { hand: THREE.Vector3; blade: THREE.Vector3; edge: THREE.Vector3 };
 
 /** Ready: grip in front of the right hip, blade angled forward and up, edge down. [design] */
 const GUARD: Hold = { hand: v3(0.18, -0.42, -0.1), blade: v3(-0.12, 0.5, -0.86), edge: v3(0, -1, 0) };
+/**
+ * Ready behind a shield: the grip out at the right side of the hip, clear of the raised shield's edge,
+ * blade angled forward and up. [design: laid out against every shield in tools/blender/shield_hold.py]
+ */
+const SHIELD_GUARD: Hold = { hand: v3(0.25, -0.44, -0.02), blade: v3(-0.05, 0.55, -0.83), edge: v3(0, -1, 0) };
+/**
+ * Drawn back behind a raised shield: the grip beside the right hip, a little behind it, blade up and
+ * forward, ready to strike past the shield's edge. [design: clear of every shield's block in
+ * tools/blender/shield_hold.py]
+ */
+const SHIELD_BLOCK: Hold = { hand: v3(0.27, -0.42, 0.08), blade: v3(-0.05, 0.7, -0.7), edge: v3(0, -1, 0) };
 /** At ease: arm hanging, blade pointing forward and down. [design] */
 const RELAXED: Hold = { hand: v3(0.21, -0.56, 0.1), blade: v3(0.05, -0.45, -0.89), edge: v3(0, -1, 0) };
 /** Blocking: blade held across in front of the face, edge to the enemy. [design] */
@@ -153,9 +164,10 @@ function coilOf(move: MoveDef, ray: Ray, lead: number): number {
     return -Math.min(depth, (COIL_RATE * lead) / Math.max(1e-6, ray.off - ray.on));
 }
 
-/** The guard, eased towards the relaxed hold by `relax` (0..1). */
-function guardHold(relax: number): Hold {
-    return relax > 0 ? lerpHold(GUARD, RELAXED, relax) : GUARD;
+/** The guard (beside a shield if one is held), eased towards the relaxed hold by `relax` (0..1). */
+function guardHold(relax: number, shield = false): Hold {
+    const ready = shield ? SHIELD_GUARD : GUARD;
+    return relax > 0 ? lerpHold(ready, RELAXED, relax) : ready;
 }
 
 /** A body-space hold as a pose in the pitched view frame, with the free hand countering the grip. */
@@ -198,11 +210,16 @@ function aimed(hold: Hold, pitch: number): Hold {
 }
 
 /** Ready or at ease (`relax` 0..1). */
-export function guardPose(pitch: number, relax = 0): BodyPose {
-    return toFrame(guardHold(relax), pitch);
+export function guardPose(pitch: number, relax = 0, shield = false): BodyPose {
+    return toFrame(guardHold(relax, shield), pitch);
 }
 
 /** Holding the block. */
+/** Third-person hold while a shield blocks: the weapon drawn back beside the hip. */
+export function shieldBlockPose(pitch: number): BodyPose {
+    return toFrame(SHIELD_BLOCK, pitch);
+}
+
 export function blockPose(pitch: number): BodyPose {
     return toFrame(aimed(BLOCK, pitch * 0.5), pitch);
 }

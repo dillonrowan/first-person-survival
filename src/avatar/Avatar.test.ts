@@ -421,3 +421,40 @@ describe("left arm by elbow and fist", () => {
         expect(asset.bones.upperarm_l!.position.distanceTo(animatedPosition)).toBeLessThan(1e-6);
     });
 });
+
+describe("body frame", () => {
+    it("faces the body's way, not the view's, and ignores the chest's twist", () => {
+        const asset = createPlaceholderAvatar();
+        const avatar = new Avatar(asset);
+        avatar.update(0.05, target({ yaw: 0 }), "third");
+        avatar.update(0, target({ yaw: 0 }), "third"); // dt 0 from here: the idle clip holds still
+        const point = () => avatar.bodyFrame.localToWorld(new THREE.Vector3(-0.17, -0.5, 0.1));
+        const facing = point();
+        // The view turns 0.6 to the left; idle, the body does not follow under 50 degrees.
+        avatar.update(0, target({ yaw: 0.6 }), "third");
+        expect(point().distanceTo(facing)).toBeLessThan(1e-6);
+        // The view frame did turn.
+        const ahead = avatar.viewFrame.localToWorld(new THREE.Vector3(0, 0, -1)).sub(avatar.viewFrame.getWorldPosition(new THREE.Vector3()));
+        expect(ahead.x).toBeLessThan(-0.5);
+        // A weapon far to the right twists the chest; the body frame stays put.
+        avatar.reachRightHand(avatar.viewFrame.localToWorld(new THREE.Vector3(0.4, -0.4, -0.05)), avatar.viewFrame);
+        expect(point().distanceTo(facing)).toBeLessThan(1e-6);
+        // At the eyes, as the view frame.
+        expect(avatar.bodyFrame.getWorldPosition(new THREE.Vector3()).distanceTo(avatar.viewFrame.getWorldPosition(new THREE.Vector3()))).toBeLessThan(1e-6);
+    });
+
+    it("turns the chest less with a twist scale", () => {
+        const twistOf = (scale: number) => {
+            const asset = createPlaceholderAvatar();
+            const avatar = new Avatar(asset);
+            avatar.update(0.05, target(), "third");
+            avatar.update(0, target(), "third");
+            const before = asset.bones.chest!.getWorldQuaternion(new THREE.Quaternion());
+            avatar.reachRightHand(avatar.viewFrame.localToWorld(new THREE.Vector3(0.3, -0.4, -0.1)), avatar.viewFrame, scale);
+            return asset.bones.chest!.getWorldQuaternion(new THREE.Quaternion()).angleTo(before);
+        };
+        const full = twistOf(1);
+        expect(full).toBeGreaterThan(0.05);
+        expect(twistOf(0.5)).toBeCloseTo(full / 2, 2);
+    });
+});

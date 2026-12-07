@@ -50,6 +50,16 @@ export class Avatar {
      * the player's body and on other players' bodies.
      */
     readonly viewFrame = new THREE.Group();
+    /**
+     * Like `viewFrame` (at the eyes, -Z ahead, +X right) but facing the way the body faces, not the
+     * view: what the body holds on its own, such as a shield, is posed in it, so turning the view never
+     * swings it round the body. No pitch, and not turned with the chest's twist either: a raised shield
+     * keeps facing where the body faces while the weapon arm works (the left arm's reach takes up the
+     * shoulder's small shift).
+     */
+    readonly bodyFrame = new THREE.Group();
+    /** At the neck line, eye high; `bodyFrame` is FP_NECK_BACK ahead of it, as `viewFrame` is. */
+    private readonly bodyPivot = new THREE.Group();
 
     private readonly q = new THREE.Quaternion();
     private lastLean = 0;
@@ -85,6 +95,9 @@ export class Avatar {
             foreL && handL ? foreL.getWorldPosition(this.v[0]).distanceTo(handL.getWorldPosition(this.v[1])) : 0;
         this.viewFrame.rotation.order = "YXZ";
         asset.root.add(this.viewFrame);
+        asset.root.add(this.bodyPivot);
+        this.bodyPivot.add(this.bodyFrame);
+        this.bodyFrame.position.set(0, 0, -FP_NECK_BACK);
     }
 
     /** The kick to pose on the next `update` (KickPose.kickSample), or undefined. */
@@ -155,6 +168,9 @@ export class Avatar {
         this.viewFrame.position.set(0, target.eyeHeight ?? EYE_HEIGHT, neckZ - FP_NECK_BACK);
         this.viewFrame.rotation.set(target.pitch, wrapAngle(target.yaw - this.bodyYaw), 0);
         this.viewFrame.updateMatrixWorld(true);
+        this.bodyPivot.position.set(0, target.eyeHeight ?? EYE_HEIGHT, neckZ);
+        this.bodyPivot.rotation.set(0, 0, 0);
+        this.bodyPivot.updateMatrixWorld(true);
     }
 
     /**
@@ -163,9 +179,10 @@ export class Avatar {
      * after the camera has moved. `frame` is what the item is posed in (the first-person camera or
      * `viewFrame`): the further the grip is to one side of it, the further the chest turns that way, so a
      * swing is thrown from the body, not just the arm. Beyond the arm's length the shoulder reaches
-     * forward by up to FP_SHOULDER_REACH. Undone by the next `update`, before the animation runs.
+     * forward by up to FP_SHOULDER_REACH. `twistScale` scales the chest's turn (SHIELD_TWIST_SCALE while a
+     * shield is held). Undone by the next `update`, before the animation runs.
      */
-    reachRightHand(grip: THREE.Vector3, frame: THREE.Object3D): void {
+    reachRightHand(grip: THREE.Vector3, frame: THREE.Object3D, twistScale = 1): void {
         const { upperarm_r: upper, forearm_r: fore, hand_r: hand, spine, chest } = this.asset.bones;
         const effector = this.asset.sockets.handR ?? hand;
         if (!upper || !fore || !effector || !upper.parent) {
@@ -175,7 +192,7 @@ export class Avatar {
         // and chest. Turning right is clockwise seen from above: about world up by -twist.
         const local = frame.worldToLocal(this.v[0].copy(grip));
         const bearing = Math.atan2(local.x, -local.z);
-        const twist = THREE.MathUtils.clamp(bearing * SWING_TWIST_FACTOR, -SWING_TWIST_MAX, SWING_TWIST_MAX);
+        const twist = THREE.MathUtils.clamp(bearing * SWING_TWIST_FACTOR, -SWING_TWIST_MAX, SWING_TWIST_MAX) * twistScale;
         for (const bone of [spine, chest]) {
             if (bone) {
                 this.save(bone);

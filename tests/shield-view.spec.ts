@@ -122,6 +122,42 @@ test("the worn shield rides the left forearm, upright, in first and third person
                 }, { view, pose });
 
                 await page.screenshot({ path: info.outputPath(`shield-${shield.id}-${view}-${pose}.png`) });
+                if (view === "third" && pose === "relaxed") {
+                    // Turning the view to the left while idle (the body follows only past 50 degrees):
+                    // the carried shield stays at the body's side, clear of the torso.
+                    const turned = await page.evaluate(() => {
+                        const g = window.game!;
+                        const V = g.camera.position.constructor;
+                        const holder = g.shieldView.holder;
+                        const root = g.avatar.root;
+                        const before = root.worldToLocal(holder.getWorldPosition(new V()));
+                        g.player.yaw += 0.8;
+                        return { before: before.toArray() };
+                    });
+                    await page.waitForTimeout(500);
+                    const after = await page.evaluate((before) => {
+                        const g = window.game!;
+                        const V = g.camera.position.constructor;
+                        const holder = g.shieldView.holder;
+                        const model = holder.children[0];
+                        const box = model.userData.box.clone().expandByScalar(0.03);
+                        const depth = model.userData.gripDepth ?? 0;
+                        const bones = ["chest", "spine", "hips", "neck", "head"].map((name) => g.avatar.asset.bones[name]).filter(Boolean);
+                        const torsoOutside = bones.every((bone: any) => {
+                            const local = holder.worldToLocal(bone.getWorldPosition(new V()));
+                            local.z -= depth;
+                            return !box.containsPoint(local);
+                        });
+                        const moved = g.avatar.root.worldToLocal(holder.getWorldPosition(new V())).distanceTo(new V(...before));
+                        g.player.yaw -= 0.8;
+                        return { torsoOutside, moved, pose: g.shieldView.pose };
+                    }, turned.before);
+                    await page.screenshot({ path: info.outputPath(`shield-${shield.id}-third-relaxed-turned.png`) });
+                    expect(after.pose, `${shield.name} turned`).toBe("relaxed");
+                    expect(after.torsoOutside, `${shield.name} turned`).toBe(true);
+                    // Against the body it has not moved (a little breathing from the idle clip).
+                    expect(after.moved, `${shield.name} turned`).toBeLessThan(0.03);
+                }
                 if (view === "first" && pose === "guard") {
                     // Looking down: the arm and the shield come in from the lower left.
                     await page.evaluate(() => {

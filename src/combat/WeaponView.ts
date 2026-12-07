@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-import { blockPose, BodyPose, chargePose, guardPose, heldToolPose, lerpBodyPose, swingPose } from "./BodySwings";
+import { blockPose, BodyPose, chargePose, guardPose, heldToolPose, lerpBodyPose, shieldBlockPose, swingPose } from "./BodySwings";
 import { BowString } from "./BowString";
 import { CrossbowRig } from "./CrossbowRig";
 import { DM_CLIPS, DmClip } from "./DmKeyframes";
@@ -598,6 +598,10 @@ export class WeaponView {
              */
             crossbow?: { lowered: number; cocked: number; boltSeat: number; recoil: number; slide?: number; loading?: number };
             blocking?: boolean;
+            /** A shield is held: the third-person weapon waits beside it (BodySwings.guardPose). */
+            shield?: boolean;
+            /** The held shield is blocking: the third-person weapon is drawn back (BodySwings.shieldBlockPose). */
+            shieldBlocking?: boolean;
         } = {},
     ): void {
         const dt = extra.dt ?? 0;
@@ -654,7 +658,7 @@ export class WeaponView {
         } else if (!firstPerson && !this.current?.userData.hold && this.toolMotion?.kind !== "mine" && this.gatherWeight === 0) {
             // Third person: the body's own holds and swings (BodySwings), not the view model's.
             // (Fishing tools and mining strokes keep their first-person poses.)
-            const body = this.animateBody(dt, melee, extra.blocking ?? false);
+            const body = this.animateBody(dt, melee, extra.blocking ?? false, extra.shield ?? false, extra.shieldBlocking ?? false);
             pose = { pos: body.pos, quat: body.quat };
             offHand = body.offHand;
         } else {
@@ -758,9 +762,9 @@ export class WeaponView {
      * Third person: the body's hold or swing for the melee state (BodySwings), crossfading when it
      * changes. A swing starts from whatever was drawn, so combos flow from one strike into the next.
      */
-    private animateBody(dt: number, melee: MeleeController, blocking: boolean): BodyPose {
+    private animateBody(dt: number, melee: MeleeController, blocking: boolean, shield: boolean, shieldBlocking: boolean): BodyPose {
         const pitch = this.bodyAim?.rotation.x ?? 0;
-        const guard = () => guardPose(pitch, smooth(Math.min(1, Math.max(0, (this.idleFor - RELAX_AFTER) / RELAX_BLEND))));
+        const guard = () => guardPose(pitch, smooth(Math.min(1, Math.max(0, (this.idleFor - RELAX_AFTER) / RELAX_BLEND))), shield);
         const startOf = (swing: unknown) => {
             if (swing !== this.bodySwingRef) {
                 this.bodySwingRef = swing;
@@ -778,6 +782,9 @@ export class WeaponView {
         if (blocking) {
             key = "block";
             pose = blockPose(pitch);
+        } else if (shieldBlocking && !swing && !lodged && !charging) {
+            key = "shieldBlock";
+            pose = shieldBlockPose(pitch);
         } else if (lodged) {
             // Stopped where the blade met the trunk or a guard: the swing held at that moment.
             key = "swing";

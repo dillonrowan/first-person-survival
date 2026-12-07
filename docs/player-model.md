@@ -74,7 +74,16 @@ first-person camera would be relative to the neck, turned with the view):
   straight ahead times `SWING_TWIST_FACTOR`, at most `SWING_TWIST_MAX`), and while fighting the
   body squares up to the view at once.
 - With a blocking shield, `ShieldView` instead poses the shield on the left forearm in both views;
-  without one, the left-hand guard remains unchanged.
+  without one, the left-hand guard remains unchanged. In third person the shield is posed in
+  `Avatar.bodyFrame`: at the eyes like `viewFrame`, but facing the way the body faces, not the view,
+  and not turned with the chest's twist. Looking around while idle (the body only follows past 50
+  degrees) leaves the shield at the body's side instead of swinging it through the body, and a raised
+  shield keeps facing ahead while the weapon arm works. First-person block and guard stay in the
+  camera; the first-person carry is laid out in the body frame too.
+- Beside a shield, the weapon's ready hold moves out to the right side of the hip (`SHIELD_GUARD` in
+  `BodySwings`), clear of the raised shield's edge, and while the shield blocks the weapon is drawn
+  back beside the hip (`shieldBlockPose`). The torso turns with the weapon only `SHIELD_TWIST_SCALE`
+  (half) as much, so the shield stays across the front.
 
 | Shield pose | When | Hold |
 | --- | --- | --- |

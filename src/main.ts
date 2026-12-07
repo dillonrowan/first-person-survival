@@ -37,7 +37,7 @@ import { CAST_HEIGHT, IMPACT_HEIGHT, SPELL_GRAPHICS, SPLASH_GRAPHIC } from "./wo
 import { Avatar } from "./avatar/Avatar";
 import { loadAvatarAsset } from "./avatar/AvatarAsset";
 import { createCacheAvatar } from "./avatar/CacheAvatar";
-import { FP_SHIELD_SHOULDER_SLIDE, TP_SHIELD_SHOULDER_SLIDE } from "./avatar/avatarConfig";
+import { FP_SHIELD_SHOULDER_SLIDE, SHIELD_TWIST_SCALE, TP_SHIELD_SHOULDER_SLIDE } from "./avatar/avatarConfig";
 import { kickSample } from "./avatar/KickPose";
 import { CameraRig } from "./player/CameraRig";
 import { Input } from "./player/Input";
@@ -474,6 +474,7 @@ async function main(): Promise<void> {
     const shieldView = new ShieldView(
         camera,
         avatar.viewFrame,
+        avatar.bodyFrame,
         (cacheId) => {
             const info = shieldInfos.get(cacheId);
             return info && loadItemModel(info.file).then((data) => createCacheShieldModel(info, data, materials));
@@ -1470,12 +1471,15 @@ async function main(): Promise<void> {
                 loading: combat.crossbow.refill.next,
             },
             blocking: combat.blocking && !combat.holdsShield,
+            shield: combat.holdsShield,
+            shieldBlocking: combat.blocking && combat.holdsShield,
         });
         shieldView.update(combat.holdsShield ? combat.wornShield?.id : undefined, cameraRig.mode, player.ready && !player.flying, {
             dt,
             blocking: combat.blocking && combat.holdsShield,
             engaged,
             lowered: thiefLook.stow,
+            pitch: player.pitch,
         });
         {
             // The fishing line leaves the rod tip; a caught fish lands at the body's chest (below
@@ -1532,7 +1536,7 @@ async function main(): Promise<void> {
             // body's own view frame in third.
             const grip = weaponView.gripPoint(new THREE.Vector3());
             if (grip) {
-                avatar.reachRightHand(grip, cameraRig.mode === "first" ? camera : avatar.viewFrame);
+                avatar.reachRightHand(grip, cameraRig.mode === "first" ? camera : avatar.viewFrame, combat.holdsShield ? SHIELD_TWIST_SCALE : 1);
             }
             // A worn shield rides the left forearm: the avatar poses the arm by the shield's elbow and
             // fist, then the plate is laid along the arm as posed. Otherwise, in third person the free

@@ -28,6 +28,12 @@ type ShieldPose = {
     forearm?: THREE.Vector3;
     /** Share of the view pitch followed. */
     follow: number;
+    /**
+     * First person: "body" lays the pose out in the body frame (Avatar.bodyFrame), as third person does,
+     * so the carried shield stays at the body's side however the view turns; otherwise it is laid out in
+     * the camera, in view.
+     */
+    frame?: "body";
 };
 
 const SHIELD_BLEND = 0.12;
@@ -53,16 +59,18 @@ const fromShoulder = (direction: THREE.Vector3, length: number) => v(-0.144, -0.
  *   little forward;
  * - guard: the elbow out and forward, the forearm level across the belly (12 degrees down to the fist,
  *   which stands a kite upright), the shield ahead and to the left;
- * - block: the elbow raised ahead, the forearm level across the chest, the shield's top at the eyes.
+ * - block: the upper arm reaching ahead and out, the forearm level straight across the chest, the
+ *   shield square to the front with its top at the eyes, as far out as the arm allows, covering the left
+ *   side and the middle while the weapon is drawn back at the right side (BodySwings.shieldBlockPose).
  */
 export const POSES: Record<ShieldPoseName, Record<"first" | "third", ShieldPose>> = {
     block: {
         first: { anchor: "top", at: v(-0.14, -0.044, -0.42), face: v(0.12, 0, -0.99), follow: 1 },
         third: {
             anchor: "elbow",
-            at: fromShoulder(v(-0.15, -0.35, -0.92), 0.218),
-            face: v(0.15, 0, -0.99),
-            forearm: v(0.967, -0.208, 0.147),
+            at: fromShoulder(v(-0.35, -0.3, -0.89), 0.218),
+            face: v(0.05, 0, -1),
+            forearm: v(0.978, -0.208, 0),
             follow: 0.5,
         },
     },
@@ -78,6 +86,7 @@ export const POSES: Record<ShieldPoseName, Record<"first" | "third", ShieldPose>
     },
     relaxed: {
         first: {
+            frame: "body",
             anchor: "elbow",
             at: fromShoulder(v(-0.12, -1, 0.2), 0.218),
             face: v(-1, 0, 0),
@@ -133,6 +142,8 @@ function poseTarget(
     pitch: number,
     lowered: number,
     forearmLength: number,
+    /** First person, for a body-frame pose: the body frame's space to the camera's (through Avatar.viewFrame). */
+    bodyToCamera: THREE.Matrix4,
 ): ArmTarget {
     const pose = POSES[name][mode];
     const phi = modelPhi(model);
@@ -156,13 +167,22 @@ function poseTarget(
         pose.anchor === "elbow"
             ? pose.at.clone().addScaledVector(forearm, forearmLength)
             : pose.at.clone().sub(v(0, 0, depthOf(model)).add(model.userData.top as THREE.Vector3).applyQuaternion(plate));
-    if (pose.follow < 1) {
-        const correction = new THREE.Quaternion().setFromAxisAngle(AXIS_X, -pitch * (1 - pose.follow));
+    // `follow` of the view's pitch: the first-person camera already has all of it, the body frame none.
+    const inCamera = mode === "first" && pose.frame !== "body";
+    const turn = pitch * pose.follow - (inCamera ? pitch : 0);
+    if (turn !== 0) {
+        const correction = new THREE.Quaternion().setFromAxisAngle(AXIS_X, turn);
         fist.applyQuaternion(correction);
         forearm.applyQuaternion(correction);
         face.applyQuaternion(correction);
     }
     fist.y -= LOWER_DROP * lowered;
+    if (mode === "first" && !inCamera) {
+        const turnTo = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(bodyToCamera));
+        fist.applyMatrix4(bodyToCamera);
+        forearm.applyQuaternion(turnTo);
+        face.applyQuaternion(turnTo);
+    }
     return { fist, forearm: forearm.normalize(), face, phi };
 }
 
@@ -217,7 +237,10 @@ export class ShieldView {
 
     constructor(
         private readonly camera: THREE.Camera,
-        private readonly bodyAim: THREE.Object3D,
+        /** Where the first-person camera sits, turned with the view: Avatar.viewFrame. */
+        private readonly viewFrame: THREE.Object3D,
+        /** Third-person parent: Avatar.bodyFrame, which faces the body's way, not the view's. */
+        private readonly bodyFrame: THREE.Object3D,
         private readonly loadModel: (cacheId: number) => Promise<THREE.Object3D> | undefined,
         /** The body's forearm, elbow joint to hand socket (Avatar.leftForearmLength), for elbow-anchored poses. */
         private readonly forearmLength: number,
@@ -258,7 +281,8 @@ export class ShieldView {
         shieldId: number | undefined,
         mode: "first" | "third",
         visible: boolean,
-        state: { dt: number; blocking: boolean; engaged: boolean; lowered: number },
+        /** `pitch`: the view's (radians, + up); the first-person camera has it, the body frame does not. */
+        state: { dt: number; blocking: boolean; engaged: boolean; lowered: number; pitch: number },
     ): void {
         const dt = Math.max(0, state.dt);
         this.clock += dt;
@@ -302,9 +326,12 @@ export class ShieldView {
         model.position.set(0, 0, depthOf(model));
         this.holder.visible = true;
 
-        const parent = mode === "first" ? this.camera : this.bodyAim;
+        const parent = mode === "first" ? this.camera : this.bodyFrame;
         if (this.holder.parent !== parent) parent.add(this.holder);
-        const goal = poseTarget(model, this.poseName, mode, this.bodyAim.rotation.x, state.lowered, this.forearmLength);
+        this.viewFrame.updateWorldMatrix(true, false);
+        this.bodyFrame.updateWorldMatrix(true, false);
+        const bodyToCamera = this.viewFrame.matrixWorld.clone().invert().multiply(this.bodyFrame.matrixWorld);
+        const goal = poseTarget(model, this.poseName, mode, state.pitch, state.lowered, this.forearmLength, bodyToCamera);
         if (modeChanged || !this.blendFrom) {
             this.target = goal;
             this.blendFrom = undefined;
